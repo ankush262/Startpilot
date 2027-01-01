@@ -8,7 +8,7 @@ export default function Approvals(){
   const decide=(id,v)=>{ const next={...done,[id]:v}; setDone(next); store.set('approvals',next) }
   const pending=DEMO_APPROVALS.filter(a=>!done[a.id])
   return <><p className="muted">Nothing publishes, files or sends without your approval. <span className="pill pill-demo">Demo items</span></p>
-    <div className="grid" style={{marginTop:'1rem'}}>{pending.map(a=><article className="card" key={a.id}>
+    <div className="grid stagger" style={{marginTop:'1rem'}}>{pending.map(a=><article className="card" key={a.id}>
       <span className="pill">{a.member}</span> <span className="tag">Risk: {a.risk}</span>
       <h3 style={{marginTop:'.6rem'}}>{a.title}</h3><p className="muted">{a.detail}</p>
       <button className="btn btn-sm" onClick={()=>decide(a.id,'approved')}>Approve</button>{' '}

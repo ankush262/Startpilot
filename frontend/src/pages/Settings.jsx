@@ -8,7 +8,7 @@ export default function Settings(){
   const exportData=()=>{ const blob=new Blob([JSON.stringify(store.exportAll(),null,2)],{type:'application/json'})
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='startpilot-data.json'; a.click(); URL.revokeObjectURL(a.href) }
   const wipe=()=>{ if(confirm('Delete all local StartPilot data on this device?')){ store.clearAll(); setToast('Local data deleted'); location.hash='#/' } }
-  return <div className="grid" style={{maxWidth:640}}>
+  return <div className="grid stagger" style={{maxWidth:640}}>
     <div className="card"><h3>Account</h3><p className="muted">{session?`${session.name} · ${session.email} (demo session)`:'Not signed in'}</p>
       <button className="btn btn-ghost btn-sm" onClick={()=>{signOut();location.hash='#/'}}>Sign out</button></div>
     <div className="card"><h3>Project</h3>

@@ -20,5 +20,18 @@ export const DEMO_REPORTS = [
   { run_id:'demo-run-1', agent_id:'research_intelligence', status:'completed', started_at:new Date().toISOString() },
   { run_id:'demo-run-2', agent_id:'full_validation_workflow', status:'completed', started_at:new Date().toISOString() },
 ]
-export const demoReply = (member, text) =>
-  `Demo reply from ${member.name} (${member.role}): I would start by checking evidence for “${text.slice(0,80)}”, then list assumptions, risks and the next smallest test. Connect the backend to get a real cited run. [demo]`
+export const demoReply = (member, text) => [
+  `## ${member.name} · ${member.role} (demo)`,
+  '',
+  `On **“${text.slice(0, 90)}”** — backend is offline, so this is a labelled demo structure. Connect the backend for a real cited run, or open the **Full Idea Report** page.`,
+  '',
+  '### What I would check first',
+  '- **Evidence:** who already pays or spends time on this problem today',
+  '- **Competitors:** free workaround first, funded startups second',
+  '- **Willingness to pay:** a priced offer beats a survey every time',
+  '',
+  '| Next test | Pass signal |',
+  '|---|---|',
+  '| 30 customer interviews | 10 describe a recent costly incident |',
+  '| Priced pre-order page | Paid commitments, not signups |',
+].join('\n')

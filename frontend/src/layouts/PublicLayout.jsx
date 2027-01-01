@@ -1,8 +1,48 @@
-// PublicLayout — landing/auth shell with floating glass pill nav.
-export default function PublicLayout({children}){
-  return <><nav className="nav glass" aria-label="Main">
-    <a href="#/" className="logo">StartPilot</a><div className="spacer"/>
-    <a className="hide-m" href="#/app/team">Team</a><a className="hide-m" href="#/signin">Sign in</a>
-    <a className="btn btn-sm" href="#/signup">Start free</a></nav>{children}
-    <footer className="wrap muted small" style={{padding:'2rem 1.25rem'}}>StartPilot — India-first AI cofounder team. Guidance is information, not legal/financial advice.</footer></>
+// PublicLayout — landing shell: floating liquid-glass pill nav with gliding
+// indicator, deeper shadow once scrolled, quiet footer.
+import { useEffect, useRef, useState } from 'react'
+import MagneticButton from '../components/MagneticButton.jsx'
+
+const LINKS = [['#/app/team', 'Team'], ['#/app/pulse', 'Startup Pulse'], ['#/signin', 'Sign in']]
+
+export default function PublicLayout({ children }) {
+  const [scrolled, setScrolled] = useState(false)
+  const linksRef = useRef(null)
+  const glideRef = useRef(null)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 24)
+    onScroll(); addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [])
+
+  const glideTo = (e) => {
+    const glide = glideRef.current, wrap = linksRef.current
+    if (!glide || !wrap) return
+    const a = e.currentTarget.getBoundingClientRect(), w = wrap.getBoundingClientRect()
+    glide.style.left = `${a.left - w.left}px`
+    glide.style.width = `${a.width}px`
+    glide.style.opacity = '1'
+  }
+  const glideOff = () => { if (glideRef.current) glideRef.current.style.opacity = '0' }
+
+  return (
+    <>
+      <nav className={`nav glass ${scrolled ? 'scrolled' : ''}`} aria-label="Main">
+        <a href="#/" className="logo">StartPilot<span className="dot">.</span></a>
+        <div className="spacer" />
+        <div className="nav-links" ref={linksRef} onMouseLeave={glideOff}>
+          <span className="nav-glide" ref={glideRef} aria-hidden />
+          {LINKS.map(([href, label]) => (
+            <a key={href} href={href} onMouseEnter={glideTo} onFocus={glideTo}>{label}</a>
+          ))}
+        </div>
+        <MagneticButton href="#/signup" className="btn-sm">Start free</MagneticButton>
+      </nav>
+      {children}
+      <footer className="footer wrap muted small">
+        StartPilot — India-first AI cofounder team. Guidance is information, not legal/financial advice.
+      </footer>
+    </>
+  )
 }

@@ -1,16 +1,90 @@
-/* Shared components: buttons, cards, glass, forms, pills, modal, toast. */
-.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;cursor:pointer;border-radius:999px;padding:.72rem 1.35rem;font:inherit;font-weight:600;background:var(--gradient);color:#fff;box-shadow:0 10px 24px rgba(200,90,50,.32);transition:transform .18s,box-shadow .18s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(200,90,50,.4)} .btn:disabled{opacity:.55;cursor:not-allowed}
-.btn-ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px #ddd6cc} .btn-sm{padding:.45rem .95rem;font-size:.9rem}
-.card{background:var(--card);border:1px solid #ece6dc;border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow)}
-.glass{background:rgba(250,249,246,.62);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.75);border-radius:var(--radius);box-shadow:var(--shadow-lift)}
-.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.22rem .7rem;font-size:.78rem;font-weight:600;background:var(--accent-soft);color:var(--accent-deep)}
-.pill-ok{background:#e6efe4;color:#3d6b3a} .pill-demo{background:#f3ead9;color:#7a5c1e}
-.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--gradient);flex:none}
-.input{width:100%;padding:.78rem 1rem;border:1px solid #ddd6cc;border-radius:var(--radius-sm);font:inherit;background:#fff}
-label.field{display:block;margin:.9rem 0} label.field span{display:block;font-size:.88rem;font-weight:600;margin-bottom:.35rem}
-.error{color:#b3261e;font-size:.88rem} .grid{display:grid;gap:1rem} .grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.progress{height:5px;border-radius:99px;background:var(--surface);overflow:hidden} .progress>i{display:block;height:100%;background:var(--gradient)}
-.modal-back{position:fixed;inset:0;background:rgba(28,27,25,.42);display:grid;place-items:center;z-index:60;padding:1rem}
-.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:70;padding:.8rem 1.2rem;border-radius:999px}
-.tag{font-size:.75rem;background:var(--surface);border-radius:999px;padding:.18rem .6rem;color:var(--muted)}
+/* Shared components: buttons, cards, liquid glass, forms, pills, modal, toast.
+   Hover = lift + sheen sweep; press = settle. Data surfaces stay calm. */
+
+/* Buttons — gradient, liquid sheen, magnetic-ready (transform via JS var) */
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .5rem;
+  border: 0; cursor: pointer; border-radius: 999px; padding: .78rem 1.45rem; font: inherit; font-weight: 600;
+  background: var(--gradient); background-size: 180% 180%; color: #fff; box-shadow: var(--shadow-glow);
+  transform: translate(var(--mag-x, 0), var(--mag-y, 0));
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-position var(--dur-slow) var(--ease-out); }
+.btn::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.45) 50%, transparent 68%);
+  transform: translateX(-130%); transition: transform 650ms var(--ease-out); }
+.btn:hover { box-shadow: 0 16px 36px rgba(200,90,50,.44); background-position: 90% 50%; text-decoration: none }
+.btn:hover::after { transform: translateX(130%) }
+.btn:active { transform: translate(var(--mag-x,0), calc(var(--mag-y,0px) + 1px)) scale(.985) }
+.btn:disabled { opacity: .55; cursor: not-allowed }
+.btn-ghost { background: rgba(255,255,255,.55); color: var(--text); box-shadow: inset 0 0 0 1px #DDD6CC, var(--shadow-rest);
+  backdrop-filter: blur(10px) }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px #CFC4B4, var(--shadow-float) }
+.btn-sm { padding: .5rem 1rem; font-size: .9rem }
+
+/* Cards — soft border, layered shadow, hover lift + top highlight */
+.card { position: relative; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: var(--space-3); box-shadow: var(--shadow-rest);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
+.card::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); pointer-events: none }
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: #E3D9CB }
+
+/* Spotlight card — warm light follows pointer (--mx/--my set by TeamCard) */
+.spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(232,165,107,.20), transparent 65%);
+  transition: opacity var(--dur) var(--ease-out); }
+.spotlight:hover::after { opacity: 1 }
+
+/* Liquid glass — translucent alabaster, blur, inner highlight, refraction sheen */
+.glass { position: relative; background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255,255,255,.85); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(120deg, rgba(255,255,255,.5), transparent 42%); opacity: .55 }
+
+/* Pills, tags, avatars */
+.pill { display: inline-flex; align-items: center; gap: .42rem; border-radius: 999px; padding: .26rem .78rem;
+  font-size: .78rem; font-weight: 650; background: var(--accent-soft); color: var(--accent-deep) }
+.pill-ok { background: #E6EFE4; color: var(--sage) } .pill-demo { background: #F3EAD9; color: #7A5C1E }
+.avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  font-weight: 700; background: var(--gradient); flex: none; box-shadow: 0 6px 16px rgba(200,90,50,.32),
+  inset 0 1px 0 rgba(255,255,255,.5); transition: transform var(--dur) var(--ease-spring) }
+.card:hover .avatar { transform: scale(1.07) rotate(-3deg) }
+.avatar-sm { width: 34px; height: 34px; font-size: .85rem }
+.tag { font-size: .75rem; background: var(--surface); border-radius: 999px; padding: .2rem .65rem; color: var(--muted);
+  transition: background var(--dur-fast), color var(--dur-fast) }
+.tag:hover { background: var(--accent-soft); color: var(--accent-deep) }
+
+/* Forms */
+.input { width: 100%; padding: .82rem 1.05rem; border: 1px solid #DDD6CC; border-radius: var(--radius-sm);
+  font: inherit; background: rgba(255,255,255,.85); color: var(--text);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast) }
+.input:hover { border-color: #CFC4B4 }
+.input:focus { outline: none; border-color: var(--accent); background: #fff;
+  box-shadow: 0 0 0 4px rgba(200,90,50,.14) }
+label.field { display: block; margin: 1rem 0 }
+label.field span { display: block; font-size: .88rem; font-weight: 650; margin-bottom: .4rem }
+.error { color: #B3261E; font-size: .88rem; animation: msg-in 300ms var(--ease-out) both }
+
+/* Layout helpers */
+.grid { display: grid; gap: var(--space-2) }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) }
+.progress { height: 5px; border-radius: 99px; background: var(--surface); overflow: hidden }
+.progress > i { display: block; height: 100%; border-radius: inherit; background: var(--gradient);
+  background-size: 180% 100%; animation: grad-drift 4s var(--ease-in-out) infinite alternate }
+
+/* Chips (filters / member picker) */
+.chips { display: flex; gap: .5rem; flex-wrap: wrap; margin: .9rem 0 }
+.chip { border: 1px solid #DDD6CC; background: rgba(255,255,255,.75); border-radius: 999px;
+  padding: .46rem 1rem; cursor: pointer; font: inherit; font-size: .9rem; color: var(--text);
+  transition: all var(--dur-fast) var(--ease-out) }
+.chip:hover { transform: translateY(-1px); border-color: #CFC4B4; box-shadow: var(--shadow-rest) }
+.chip:active { transform: scale(.97) }
+.chip.active { background: var(--gradient); color: #fff; border-color: transparent; box-shadow: var(--shadow-glow) }
+
+/* Modal + toast */
+.modal-back { position: fixed; inset: 0; background: rgba(28,27,25,.42); backdrop-filter: blur(6px);
+  display: grid; place-items: center; z-index: 60; padding: 1rem }
+.toast { position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%); z-index: 70;
+  padding: .85rem 1.35rem; border-radius: 999px; font-weight: 600; white-space: nowrap }
+
+/* KPI counter card */
+.kpi-num { font-family: var(--font-serif); font-size: 2.6rem; line-height: 1; margin: 0 }

@@ -1,15 +1,34 @@
-// TeamCard — one cofounder. Data comes from data/team.js.
+// TeamCard — one cofounder, spotlight hover. Data comes from data/team.js.
+import { useRef } from 'react'
 import StatusPill from './StatusPill.jsx'
-export default function TeamCard({member}){
-  return <article className="card">
-    <div style={{display:'flex',gap:'0.9rem',alignItems:'center'}}>
-      <div className="avatar" aria-hidden>{member.name[0]}</div>
-      <div style={{flex:1}}><strong>{member.name}</strong><div className="muted small">{member.role}</div></div>
-      <StatusPill status={member.status}/>
-    </div>
-    <p className="small">{member.task}</p>
-    <div className="progress" aria-label={`${member.progress}%`}><i style={{width:`${member.progress}%`}}/></div>
-    <div style={{display:'flex',gap:'.4rem',flexWrap:'wrap',margin:'.8rem 0'}}>{member.skills.map(s=><span className="tag" key={s}>{s}</span>)}</div>
-    <a className="btn btn-sm" href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
-  </article>
+
+export default function TeamCard({ member }) {
+  const ref = useRef(null)
+  const onMove = (e) => {
+    const el = ref.current; if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`)
+    el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`)
+  }
+  return (
+    <article className="card spotlight" ref={ref} onPointerMove={onMove}>
+      <div style={{ display: 'flex', gap: '.9rem', alignItems: 'center' }}>
+        <div className="avatar" aria-hidden>{member.name[0]}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong>{member.name}</strong>
+          <div className="muted small">{member.role}</div>
+        </div>
+        <StatusPill status={member.status} />
+      </div>
+      <p className="small" style={{ minHeight: '2.6em' }}>{member.task}</p>
+      <div className="progress" role="progressbar" aria-valuenow={member.progress} aria-valuemin="0" aria-valuemax="100"
+        aria-label={`${member.name} progress ${member.progress}%`}>
+        <i style={{ width: `${member.progress}%` }} />
+      </div>
+      <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap', margin: '.85rem 0 1rem' }}>
+        {member.skills.map((s) => <span className="tag" key={s}>{s}</span>)}
+      </div>
+      <a className="btn btn-sm" href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
+    </article>
+  )
 }

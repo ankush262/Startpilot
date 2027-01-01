@@ -1,16 +1,58 @@
-// Sidebar — auto-hide workspace navigation. Hover handle / tap to reveal, pin to dock.
-import { useState } from 'react'
-const LINKS=[['dashboard','Dashboard'],['team','Your Team'],['chat','Chat'],['library','Library'],['pulse','Startup Pulse'],['approvals','Approvals'],['reports','Reports'],['settings','Settings']]
-export default function Sidebar({route}){
-  const [open,setOpen]=useState(false); const [pinned,setPinned]=useState(false)
-  const show=open||pinned
-  return <>
-    <button className="side-handle" aria-label="Open navigation" onMouseEnter={()=>setOpen(true)} onClick={()=>setOpen(v=>!v)}>›</button>
-    <nav className={`sidebar glass ${show?'open':''}`} onMouseLeave={()=>setOpen(false)} aria-label="Workspace">
-      <a href="#/" className="logo" style={{padding:0}}>StartPilot</a>
-      <div style={{margin:'1.2rem 0'}}>{LINKS.map(([id,label])=><a key={id} href={`#/app/${id}`} className={route===id?'active':''}>{label}</a>)}</div>
-      <button className="btn btn-ghost btn-sm" onClick={()=>setPinned(v=>!v)}>{pinned?'Unpin sidebar':'Pin sidebar'}</button>
-      <p className="muted small" style={{marginTop:'1rem'}}>Sidebar auto-hides. Hover the left edge to reveal.</p>
-    </nav>
-  </>
+// Sidebar — auto-hide workspace navigation.
+// Reveal: hover left edge / handle, tap handle, or Ctrl/Cmd+B. Pin docks it open.
+// Hides ~550ms after the pointer leaves; stays while keyboard-focused.
+import { useEffect, useRef, useState } from 'react'
+
+const LINKS = [
+  ['dashboard', 'Dashboard'], ['team', 'Your Team'], ['chat', 'Chat'], ['library', 'Library'],
+  ['pulse', 'Startup Pulse'], ['approvals', 'Approvals'], ['report', 'Full Idea Report'], ['reports', 'Reports'], ['settings', 'Settings'],
+]
+
+export default function Sidebar({ route }) {
+  const [open, setOpen] = useState(false)
+  const [pinned, setPinned] = useState(() => sessionStorage.getItem('sp-sidebar-pinned') === '1')
+  const timer = useRef(null)
+  const show = open || pinned
+
+  const reveal = () => { clearTimeout(timer.current); setOpen(true) }
+  const scheduleHide = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 550) }
+  const togglePin = () => setPinned((v) => { sessionStorage.setItem('sp-sidebar-pinned', v ? '0' : '1'); return !v })
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setOpen((v) => !v) }
+      if (e.key === 'Escape') setOpen(false)
+    }
+    addEventListener('keydown', onKey)
+    return () => { removeEventListener('keydown', onKey); clearTimeout(timer.current) }
+  }, [])
+
+  return (
+    <>
+      <div className="side-edge" onMouseEnter={reveal} aria-hidden />
+      <button className={`side-handle ${show ? 'hidden' : ''}`} aria-label="Open navigation"
+        onMouseEnter={reveal} onClick={() => setOpen(true)}>›</button>
+      <nav className={`sidebar glass ${show ? 'open' : ''} ${pinned ? 'pinned' : ''}`}
+        onMouseEnter={reveal} onMouseLeave={scheduleHide}
+        onFocus={reveal} onBlur={scheduleHide} aria-label="Workspace">
+        <a href="#/" className="logo">StartPilot<span className="dot">.</span></a>
+        <nav>
+          {LINKS.map(([id, label], i) => (
+            <a key={id} href={`#/app/${id}`} className={route === id ? 'active' : ''}
+              aria-current={route === id ? 'page' : undefined} onClick={() => setOpen(false)}>
+              <span className="num">{String(i + 1).padStart(2, '0')}</span>{label}
+            </a>
+          ))}
+        </nav>
+        <div style={{ marginTop: 'auto' }}>
+          <button className="btn btn-ghost btn-sm" onClick={togglePin} aria-pressed={pinned}>
+            {pinned ? 'Unpin sidebar' : 'Pin sidebar'}
+          </button>
+          <p className="muted small" style={{ marginTop: '.8rem' }}>
+            Auto-hides · hover left edge or Ctrl+B to reveal.
+          </p>
+        </div>
+      </nav>
+    </>
+  )
 }

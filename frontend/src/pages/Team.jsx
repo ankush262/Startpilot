@@ -12,7 +12,7 @@ export default function Team(){
       <input className="input" style={{maxWidth:320}} placeholder="Search team…" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search team"/>
       {['All','Ready','Working','Waiting approval'].map(s=><button key={s} className={`chip ${status===s?'active':''}`} onClick={()=>setStatus(s)}>{s}</button>)}
     </div>
-    {list.length ? <div className="grid grid-3">{list.map(m=><TeamCard key={m.id} member={m}/>)}</div>
+    {list.length ? <div className="grid grid-3 stagger">{list.map(m=><TeamCard key={m.id} member={m}/>)}</div>
                  : <EmptyState title="No one matches" hint="Try a different search or filter."/>}
   </>
 }

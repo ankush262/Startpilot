@@ -1,6 +1,7 @@
 // Shared sign-in/sign-up form. Local demo session — backend has no auth yet.
 import { useState } from 'react'
 import { signInDemo } from '../services/auth.js'
+import Petals from '../components/Petals.jsx'
 export default function AuthForm({mode}){
   const [form,setForm]=useState({name:'',email:'',password:''}); const [error,setError]=useState('')
   const submit=(e)=>{ e.preventDefault()
@@ -9,7 +10,7 @@ export default function AuthForm({mode}){
     if(form.password.length<6) return setError('Password must be at least 6 characters.')
     signInDemo(form); location.hash='#/app/onboarding' }
   const set=(k)=>(e)=>setForm({...form,[k]:e.target.value})
-  return <div className="auth"><form className="card" onSubmit={submit} noValidate>
+  return <div className="auth dot-grid grain"><Petals/><form className="card glass" onSubmit={submit} noValidate>
     <h2>{mode==='signup'?'Create your workspace':'Welcome back'}</h2>
     <p className="muted small">Demo session stored locally — backend auth is not connected yet.</p>
     {mode==='signup'&&<label className="field"><span>Full name</span><input className="input" value={form.name} onChange={set('name')} autoComplete="name"/></label>}

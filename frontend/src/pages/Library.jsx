@@ -27,7 +27,7 @@ export default function Library(){
       <button className="btn btn-ghost btn-sm" onClick={newFolder}>New folder</button>
     </div>
     {folders.length>0&&<div className="chips">{folders.map(f=><span className="chip" key={f.id}>📁 {f.name}</span>)}</div>}
-    <div className="grid grid-3" style={{marginTop:'1.2rem'}}>
+    <div className="grid grid-3 stagger" style={{marginTop:'1.2rem'}}>
       {docs.map(d=><article className="card" key={d.id}><span className="pill">{d.type}</span>
         <h3 style={{marginTop:'.7rem'}}>{d.title}</h3><p className="muted small">{d.folder} · {String(d.updated).slice(0,10)}</p>
         <button className="btn btn-ghost btn-sm" onClick={()=>remove(d)}>Delete</button></article>)}
