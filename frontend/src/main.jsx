@@ -9,4 +9,5 @@ import './styles/components.css'
 import './styles/pages.css'
 import './styles/report.css'
 import './styles/workspace.css'
+import './styles/dashboard.css'
 createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>)
