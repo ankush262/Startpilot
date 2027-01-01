@@ -1,12 +1,12 @@
 // Chat — ChatGPT-style 1:1 with one cofounder. No group chat.
-// Aarav -> research agent, Meera -> full validation, others -> RAG assistant.
-// Motion: clean empty state, composer focus glow, typing dots, message
-// fade-in, and a gentle streaming reveal of each reply.
+// Aarav -> research agent, Meera -> full validation, others -> RAG assistant;
+// labelled demo reply when the backend is offline. History persists per
+// member (store 'chats'); a chatDraft from elsewhere auto-sends once on mount.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TEAM, memberById } from '../data/team.js'
 import { demoReply } from '../data/demo.js'
 import { runResearch, runFullValidation, runRagAssistant, summarizeReport } from '../services/api.js'
-import { getProjectId } from '../services/storage.js'
+import { store, getProjectId } from '../services/storage.js'
 import { getProfile, profileContext } from '../services/profile.js'
 import Markdown from '../components/Markdown.jsx'
 
@@ -22,123 +22,180 @@ async function askBackend(member, text) {
   return runRagAssistant({ project_id, query: `As ${member.name} (${member.role}), answer in structured markdown with headings, bullets and a table where useful. Question: ${text}\n\nStartup profile:\n${profileContext(profile)}` })
 }
 
-// Reveals reply text progressively for a streaming feel (instant if reduced motion).
-function StreamText({ text }) {
-  const [shown, setShown] = useState('')
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(text); return }
-    setShown('')
-    let i = 0
-    const step = Math.max(2, Math.round(text.length / 90))
-    const id = setInterval(() => {
-      i = Math.min(text.length, i + step)
-      setShown(text.slice(0, i))
-      if (i >= text.length) clearInterval(id)
-    }, 16)
-    return () => clearInterval(id)
-  }, [text])
-  return <p style={{ whiteSpace: 'pre-wrap' }}>{shown}</p>
+function MemberPicker({ member, onPick }) {
+  return (
+    <div className="member-picker" role="group" aria-label="Choose cofounder">
+      {TEAM.map((m) => (
+        <button key={m.id} type="button" aria-pressed={member.id === m.id}
+          className={`member-chip ${member.id === m.id ? 'active' : ''}`} onClick={() => onPick(m)}>
+          <span className="avatar" aria-hidden>{m.name[0]}</span>{m.name}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export default function Chat() {
   const initial = useMemo(() => memberById(new URLSearchParams(location.hash.split('?')[1] || '').get('member')), [])
   const [member, setMember] = useState(initial)
-  const [messages, setMessages] = useState([])
+  const [chats, setChats] = useState(() => store.get('chats', {}))
   const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busyFor, setBusyFor] = useState(null)
   const endRef = useRef(null)
+  const chatsRef = useRef(chats)
+  const draftSent = useRef(false)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, busy])
+  const messages = chats[member.id] || []
+  const busy = busyFor !== null
 
-  const send = async (e, preset) => {
-    e?.preventDefault()
-    const q = (preset || text).trim()
-    if (!q || busy) return
+  const saveChats = (next) => { chatsRef.current = next; setChats(next); store.set('chats', next) }
+  const append = (memberId, msg) => {
+    const cur = chatsRef.current
+    saveChats({ ...cur, [memberId]: [...(cur[memberId] || []), msg] })
+  }
+
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, busyFor, member.id])
+
+  const send = async (preset, forMember = member) => {
+    const q = String(preset ?? text).trim()
+    if (!q || busyFor) return
     setText('')
-    setMessages((m) => [...m, { from: 'user', text: q }])
-    setBusy(true)
+    append(forMember.id, { from: 'user', text: q, memberId: forMember.id })
+    setBusyFor(forMember.id)
     try {
-      const report = await askBackend(member, q)
+      const report = await askBackend(forMember, q)
       const s = summarizeReport(report)
-      setMessages((m) => [...m, { from: 'ai', member, text: s.lines.join('\n\n'), citations: s.citations }])
+      append(forMember.id, { from: 'ai', text: s.lines.join('\n\n'), memberId: forMember.id, citations: s.citations })
     } catch {
-      setMessages((m) => [...m, { from: 'ai', member, text: demoReply(member, q), demo: true }])
+      append(forMember.id, { from: 'ai', text: demoReply(forMember, q), memberId: forMember.id, demo: true })
     }
-    setBusy(false)
+    setBusyFor(null)
+  }
+
+  // chatDraft (dashboard tiles, Pulse "Discuss", Library generate): auto-ask once.
+  useEffect(() => {
+    if (draftSent.current) return
+    const draft = store.get('chatDraft', null)
+    if (!draft?.text) return
+    draftSent.current = true
+    store.remove('chatDraft')
+    if (draft.member === initial.id) send(draft.text, initial)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const newChat = () => {
+    const next = { ...chatsRef.current }
+    delete next[member.id]
+    saveChats(next)
   }
 
   const composer = (
-    <form className="composer glass" onSubmit={send}>
-      <select aria-label="Choose cofounder" value={member.id}
-        onChange={(e) => setMember(memberById(e.target.value))}>
-        {TEAM.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-      </select>
+    <form className="composer glass" onSubmit={(e) => { e.preventDefault(); send() }}>
       <input value={text} onChange={(e) => setText(e.target.value)}
         placeholder={`Ask ${member.name}…`} aria-label={`Message ${member.name}`} autoFocus />
       <button className="send" disabled={busy || !text.trim()} aria-label="Send">↑</button>
     </form>
   )
 
-  if (!messages.length) {
-    return (
-      <div className="chat-empty">
-        <div>
-          <span className="avatar" aria-hidden style={{ margin: '0 auto 1.1rem', width: 58, height: 58, fontSize: '1.25rem' }}>
-            {member.name[0]}
-          </span>
-          <h1>Where should we begin?</h1>
-          <p className="muted" style={{ marginTop: '.7rem' }}>
-            1:1 with {member.name} · {member.role}
-          </p>
-        </div>
-        {composer}
-        <div className="chips" style={{ justifyContent: 'center', maxWidth: 780 }}>
-          {['Give full detail report of my idea', 'Who are my competitors?', 'Legal steps in India', 'Funding options for my stage', 'How do I get first 100 users?'].map((q) => (
-            <button key={q} className="chip" onClick={() => send(null, q)}>{q}</button>
-          ))}
-          <a className="chip" href="#/app/report" style={{ textDecoration: 'none' }}>📄 Open full report page</a>
-        </div>
-        <p className="muted small">Cited answers from your backend agents · demo reply if offline · information, not advice</p>
+  const rail = (
+    <aside className="card" aria-label="Chat history" style={{ padding: '1rem' }}>
+      <div className="card-head" style={{ marginBottom: '.4rem' }}>
+        <h3>Chats</h3>
+        <button className="btn btn-ghost btn-sm" onClick={newChat} disabled={!messages.length}>
+          + New chat
+        </button>
       </div>
-    )
-  }
+      {TEAM.map((m) => {
+        const list = chats[m.id] || []
+        const last = list[list.length - 1]
+        return (
+          <button key={m.id} type="button" onClick={() => setMember(m)}
+            className={`history-item ${member.id === m.id ? 'active' : ''}`}
+            aria-current={member.id === m.id || undefined}>
+            <span style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}>
+              <span className="avatar avatar-sm" aria-hidden>{m.name[0]}</span>
+              <strong style={{ flex: 1 }}>{m.name}</strong>
+              {list.length > 0 && <span className="pill">{list.length}</span>}
+            </span>
+            <span className="muted small" style={{ display: 'block', marginTop: '.25rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {last ? last.text.replace(/[#*`>|-]/g, '').slice(0, 48) : m.role}
+            </span>
+          </button>
+        )
+      })}
+      <p className="muted small" style={{ margin: '.7rem 0 0' }}>History is saved on this device, per cofounder.</p>
+    </aside>
+  )
+
+  const suggested = [...new Set([member.quick, 'Give full detail report of my idea',
+    'Who are my competitors?', 'Legal steps in India', 'Funding options for my stage',
+    'How do I get first 100 users?'])]
 
   return (
-    <>
-      <div className="thread" aria-live="polite">
-        {messages.map((m, i) => m.from === 'user' ? (
-          <div className="msg-user msg-in" key={i}>{m.text}</div>
+    <div className="chat-layout">
+      {rail}
+      <div style={{ minWidth: 0 }}>
+        {!messages.length ? (
+          <div className="chat-empty">
+            <div>
+              <span className="avatar" aria-hidden style={{ margin: '0 auto 1.1rem', width: 58, height: 58, fontSize: '1.25rem' }}>
+                {member.name[0]}
+              </span>
+              <h1>Where should we begin?</h1>
+              <p className="muted" style={{ marginTop: '.7rem' }}>
+                1:1 with {member.name} · {member.role}
+              </p>
+            </div>
+            <MemberPicker member={member} onPick={setMember} />
+            {composer}
+            <div className="chips" style={{ justifyContent: 'center', maxWidth: 780 }}>
+              {suggested.map((q) => (
+                <button key={q} className="chip" onClick={() => send(q)} disabled={busy}>{q}</button>
+              ))}
+              <a className="chip" href="#/app/report" style={{ textDecoration: 'none' }}>📄 Open full report page</a>
+            </div>
+            <p className="muted small">Cited answers from your backend agents · demo reply if offline · information, not advice</p>
+          </div>
         ) : (
-          <div className="msg-ai msg-in" key={i}>
-            <div className="who">
-              <span className="avatar avatar-sm" aria-hidden>{m.member.name[0]}</span>
-              <strong>{m.member.name}</strong>
-              <span className="muted small">{m.member.role}{m.demo ? ' · demo' : ''}</span>
+          <>
+            <MemberPicker member={member} onPick={setMember} />
+            <div className="thread" aria-live="polite">
+              {messages.map((m, i) => m.from === 'user' ? (
+                <div className="msg-user msg-in" key={i}>{m.text}</div>
+              ) : (
+                <div className="msg-ai msg-in" key={i}>
+                  <div className="who">
+                    <span className="avatar avatar-sm" aria-hidden>{memberById(m.memberId).name[0]}</span>
+                    <strong>{memberById(m.memberId).name}</strong>
+                    <span className="muted small">{memberById(m.memberId).role}{m.demo ? ' · demo' : ''}</span>
+                  </div>
+                  <Markdown text={m.text} />
+                  {m.citations?.length > 0 && (
+                    <ul className="small">
+                      {m.citations.map((c, j) => (
+                        <li key={j}>{c.url
+                          ? <a href={c.url} target="_blank" rel="noreferrer">{c.title}</a>
+                          : c.title}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+              {busyFor === member.id && (
+                <div className="msg-ai msg-in" aria-label={`${member.name} is working`}>
+                  <div className="who">
+                    <span className="avatar avatar-sm" aria-hidden>{member.name[0]}</span>
+                    <strong>{member.name}</strong>
+                    <span className="typing" aria-hidden><i /><i /><i /></span>
+                  </div>
+                </div>
+              )}
+              <div ref={endRef} />
             </div>
-            <Markdown text={m.text} />
-            {m.citations?.length > 0 && (
-              <ul className="small">
-                {m.citations.map((c, j) => (
-                  <li key={j}>{c.url
-                    ? <a href={c.url} target="_blank" rel="noreferrer">{c.title}</a>
-                    : c.title}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-        {busy && (
-          <div className="msg-ai msg-in" aria-label={`${member.name} is working`}>
-            <div className="who">
-              <span className="avatar avatar-sm" aria-hidden>{member.name[0]}</span>
-              <strong>{member.name}</strong>
-              <span className="typing" aria-hidden><i /><i /><i /></span>
-            </div>
-          </div>
+            <div className="composer-dock">{composer}</div>
+          </>
         )}
-        <div ref={endRef} />
       </div>
-      <div className="composer-dock">{composer}</div>
-    </>
+    </div>
   )
 }

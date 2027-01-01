@@ -1,15 +1,96 @@
-// Reports — agent run history from backend; demo runs when offline.
+// Reports — agent run history from the backend; labelled demo runs offline.
+// Timeline list, download runs as JSON, jump back into chat with the owner.
 import { useEffect, useState } from 'react'
 import { getProjectAgentRuns } from '../services/api.js'
 import { DEMO_REPORTS } from '../data/demo.js'
 import { getProjectId } from '../services/storage.js'
-export default function Reports(){
-  const [runs,setRuns]=useState(DEMO_REPORTS); const [live,setLive]=useState(false)
-  useEffect(()=>{ getProjectAgentRuns(getProjectId()).then(r=>{setRuns(r);setLive(true)}).catch(()=>{}) },[])
-  return <><p className="muted">Agent runs for project <code>{getProjectId()}</code>. {!live&&<span className="pill pill-demo">Demo data</span>}</p>
-    <div className="grid stagger" style={{marginTop:'1rem'}}>{runs.map(r=><article className="card" key={r.run_id}>
-      <strong>{r.agent_id}</strong> <span className={`pill ${r.status==='completed'?'pill-ok':''}`}>{r.status}</span>
-      <p className="muted small">Run {r.run_id} · {r.started_at?new Date(r.started_at).toLocaleString():''}</p>
-      {r.result&&<details><summary>Structured result</summary><pre className="small" style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(r.result,null,2).slice(0,3000)}</pre></details>}
-    </article>)}</div></>
+import EmptyState from '../components/EmptyState.jsx'
+
+// Which cofounder owns which backend agent (for the chat link).
+const AGENT_MEMBER = [
+  [/research/, 'aarav', 'Aarav'],
+  [/validation/, 'meera', 'Meera'],
+  [/rag|assistant/, 'kabir', 'Kabir'],
+]
+const ownerOf = (agentId = '') =>
+  AGENT_MEMBER.find(([re]) => re.test(agentId))?.slice(1) || ['vikram', 'Vikram']
+
+export default function Reports() {
+  const [runs, setRuns] = useState(undefined) // undefined = loading, null = demo fallback
+  useEffect(() => {
+    getProjectAgentRuns(getProjectId()).then(setRuns).catch(() => setRuns(null))
+  }, [])
+  const shown = runs ?? DEMO_REPORTS
+  const live = Array.isArray(runs)
+
+  const download = () => {
+    const blob = new Blob([JSON.stringify(shown, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'startpilot-agent-runs.json'
+    a.click(); URL.revokeObjectURL(a.href)
+  }
+
+  return (
+    <>
+      <div className="toolbar" style={{ marginTop: 0 }}>
+        <span className="muted">Agent runs for project <code>{getProjectId()}</code></span>
+        {runs !== undefined && (
+          <span className={`pill ${live ? 'pill-ok' : 'pill-demo'}`}>
+            {live ? 'Live run history' : 'Demo runs — backend offline'}
+          </span>
+        )}
+        <span style={{ flex: 1 }} />
+        <a className="btn btn-sm" href="#/app/report">Full Idea Report →</a>
+        <button className="btn btn-ghost btn-sm" onClick={download} disabled={!shown.length}>
+          ⬇ Download runs (JSON)
+        </button>
+      </div>
+
+      {runs === undefined ? (
+        <div className="card" aria-label="Loading agent runs">
+          {[62, 84, 45, 70].map((w) => (
+            <div className="skeleton" key={w} style={{ height: 18, width: `${w}%`, margin: '.8rem 0' }} />
+          ))}
+        </div>
+      ) : shown.length ? (
+        <section className="card stagger">
+          <ul className="timeline">
+            {shown.map((r) => {
+              const [memberId, memberName] = ownerOf(r.agent_id)
+              return (
+                <li key={r.run_id}>
+                  <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <strong>{r.agent_id}</strong>
+                    <span className={`pill ${r.status === 'completed' ? 'pill-ok' : ''}`}>{r.status}</span>
+                    {!live && <span className="pill pill-demo">Demo</span>}
+                    <span style={{ flex: 1 }} />
+                    <a className="btn btn-ghost btn-sm" href={`#/app/chat?member=${memberId}`}>
+                      Chat with {memberName}
+                    </a>
+                  </div>
+                  <p className="muted small" style={{ margin: '.35rem 0 0' }}>
+                    Run {r.run_id}
+                    {r.started_at ? ` · ${new Date(r.started_at).toLocaleString()}` : ''}
+                    {r.finished_at ? ` → ${new Date(r.finished_at).toLocaleTimeString()}` : ''}
+                  </p>
+                  {r.result && (
+                    <details style={{ marginTop: '.5rem' }}>
+                      <summary className="small" style={{ cursor: 'pointer', fontWeight: 650 }}>Structured result</summary>
+                      <pre className="small approval-diff" style={{ whiteSpace: 'pre-wrap', marginTop: '.6rem' }}>
+                        {JSON.stringify(r.result, null, 2).slice(0, 3000)}
+                      </pre>
+                    </details>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : (
+        <EmptyState title="No agent runs yet"
+          hint="Ask a cofounder in Chat or run the Full Idea Report — runs will appear here." />
+      )}
+    </>
+  )
 }

@@ -11,7 +11,7 @@ import RoadmapTimeline from '../components/report/RoadmapTimeline.jsx'
 import { getProfile, hasOwnProfile, profileContext } from '../services/profile.js'
 import { buildIdeaReport, reportToMarkdown } from '../services/report.js'
 import { runFullValidation, runResearch, runRagAssistant } from '../services/api.js'
-import { getProjectId } from '../services/storage.js'
+import { store, getProjectId } from '../services/storage.js'
 
 const STEPS = ['Meera is validating…', 'Aarav is researching market & competitors…', 'Team is synthesising your report…']
 
@@ -59,7 +59,9 @@ export default function IdeaReport() {
         query: `Give a detailed executive verdict on this startup idea with evidence, risks and next steps:\n${profileContext(p)}`,
       })
     } catch { /* labelled fallback */ }
-    setReport(buildIdeaReport(p, backend))
+    const built = buildIdeaReport(p, backend)
+    if (built.score != null) store.set('lastScore', built.score) // Dashboard KPI + score ring
+    setReport(built)
     setStep(-1)
   }, [profile])
 

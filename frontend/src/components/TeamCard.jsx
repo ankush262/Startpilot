@@ -1,9 +1,15 @@
 // TeamCard — one cofounder, spotlight hover. Data comes from data/team.js.
-import { useRef } from 'react'
+// Ask -> 1:1 chat. Optional onAssign(member) adds an "Assign task" button.
+import { useEffect, useRef, useState } from 'react'
 import StatusPill from './StatusPill.jsx'
 
-export default function TeamCard({ member }) {
+export default function TeamCard({ member, onAssign }) {
   const ref = useRef(null)
+  const [width, setWidth] = useState(0) // animate progress in on mount
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setWidth(member.progress))
+    return () => cancelAnimationFrame(id)
+  }, [member.progress])
   const onMove = (e) => {
     const el = ref.current; if (!el) return
     const r = el.getBoundingClientRect()
@@ -23,12 +29,19 @@ export default function TeamCard({ member }) {
       <p className="small" style={{ minHeight: '2.6em' }}>{member.task}</p>
       <div className="progress" role="progressbar" aria-valuenow={member.progress} aria-valuemin="0" aria-valuemax="100"
         aria-label={`${member.name} progress ${member.progress}%`}>
-        <i style={{ width: `${member.progress}%` }} />
+        <i style={{ width: `${width}%`, transition: 'width 1s var(--ease-out, ease)' }} />
       </div>
       <div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap', margin: '.85rem 0 1rem' }}>
         {member.skills.map((s) => <span className="tag" key={s}>{s}</span>)}
       </div>
-      <a className="btn btn-sm" href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
+      <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
+        <a className="btn btn-sm" href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
+        {onAssign && (
+          <button className="btn btn-ghost btn-sm" onClick={() => onAssign(member)}>
+            Assign task
+          </button>
+        )}
+      </div>
     </article>
   )
 }

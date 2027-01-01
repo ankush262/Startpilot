@@ -16,6 +16,19 @@ export const DEMO_PULSE = [
   { id:3, cat:'Research & Reports', title:'India startup ecosystem report — key findings (demo)', source:'Demo report', time:'1d ago' },
   { id:4, cat:'Product & AI', title:'AI agents move into founder workflows (demo headline)', source:'Demo source', time:'1d ago' },
 ]
+export const DEMO_TRENDING = [
+  { topic:'DPIIT recognition', count:'2.4k founders' },
+  { topic:'Student grants', count:'1.8k founders' },
+  { topic:'Trademark filing', count:'1.2k founders' },
+  { topic:'Pune incubators', count:'860 founders' },
+]
+export const DEMO_NEXT_ACTIONS = [
+  'Interview 10 target customers this week',
+  'Price-test one offer with a payment link',
+  'Shortlist 3 competitors and their pricing',
+  'Check trademark availability for your name',
+  'Apply to one college incubator / IIC program',
+]
 export const DEMO_REPORTS = [
   { run_id:'demo-run-1', agent_id:'research_intelligence', status:'completed', started_at:new Date().toISOString() },
   { run_id:'demo-run-2', agent_id:'full_validation_workflow', status:'completed', started_at:new Date().toISOString() },
