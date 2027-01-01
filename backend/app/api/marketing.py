@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 from app.agents import marketing_agent as sana
 from app.schemas.marketing import (
     CalendarIdea, GeneratePostRequest, GeneratePostResponse, PublishResult,
-    QueueCreate, QueueItem, RewriteRequest,
+    QueueCreate, QueueItem, RewriteRequest, TopicsRequest, TopicsResponse,
 )
 
 router = APIRouter(prefix="/agents/marketing", tags=["Marketing Agent · Sana"])
@@ -19,6 +19,23 @@ async def status() -> dict:
     return {"agent": "Sana · Marketing & Growth", "linkedin_connected": live,
             "mode": "live" if live else "dummy",
             "note": "Official LinkedIn API only. Token lives in Vercel env, never in chat/GitHub."}
+
+
+@router.post("/topics", response_model=TopicsResponse)
+async def topics(req: TopicsRequest) -> TopicsResponse:
+    """Auto topics from the idea profile (+ report findings if provided)."""
+    return TopicsResponse(
+        source="profile+report" if req.findings else "profile",
+        topics=sana.topic_ideas(req.profile, req.findings))
+
+
+@router.get("/topics", response_model=TopicsResponse)
+async def topics_simple(name: str = "StartPilot", pitch: str = "", customer: str = "",
+                        sector: str = "", location: str = "Pune, India") -> TopicsResponse:
+    from app.schemas.marketing import StartupProfileIn
+    profile = StartupProfileIn(name=name, pitch=pitch, customer=customer,
+                               sector=sector, location=location)
+    return TopicsResponse(topics=sana.topic_ideas(profile))
 
 
 @router.post("/generate-post", response_model=GeneratePostResponse)

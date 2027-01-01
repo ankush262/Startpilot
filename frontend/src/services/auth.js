@@ -2,6 +2,7 @@
 // These are LOCAL sessions only — never treat them as real security.
 // Session types: 'user' (email form), 'demo' (demo account), 'guest' (skip for now).
 import { store } from './storage.js'
+import { seedDemoData } from './profile.js'
 
 export const getSession = () => store.get('session', null)
 
@@ -13,11 +14,13 @@ export function signInDemo({ name, email }) {
 
 // Instant demo account: Dev, founder of the prefilled CampusKart profile.
 export function demoLogin() {
+  seedDemoData() // CampusKart idea + demo research, ready to test
   return save({ type: 'demo', name: 'Dev', email: 'demo@startpilot.app', startup: 'CampusKart', demo: true, at: new Date().toISOString() })
 }
 
 // Skip for now: browse the workspace as guest, no account needed.
 export function guestLogin() {
+  seedDemoData() // guests can test with the demo idea too
   return save({ type: 'guest', name: 'Guest', email: '', demo: true, at: new Date().toISOString() })
 }
 

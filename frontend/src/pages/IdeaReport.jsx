@@ -8,7 +8,7 @@ import IdeaForm from '../components/IdeaForm.jsx'
 import ScoreCard from '../components/report/ScoreCard.jsx'
 import MarketBars from '../components/report/MarketBars.jsx'
 import RoadmapTimeline from '../components/report/RoadmapTimeline.jsx'
-import { getProfile, hasOwnProfile, profileContext } from '../services/profile.js'
+import { getProfile, getDemoResearch, hasOwnProfile, profileContext } from '../services/profile.js'
 import { buildIdeaReport, reportToMarkdown } from '../services/report.js'
 import { runFullValidation, runResearch, runRagAssistant } from '../services/api.js'
 import { store, getProjectId } from '../services/storage.js'
@@ -59,7 +59,7 @@ export default function IdeaReport() {
         query: `Give a detailed executive verdict on this startup idea with evidence, risks and next steps:\n${profileContext(p)}`,
       })
     } catch { /* labelled fallback */ }
-    const built = buildIdeaReport(p, backend)
+    const built = buildIdeaReport(p, backend, getDemoResearch())
     if (built.score != null) store.set('lastScore', built.score) // Dashboard KPI + score ring
     setReport(built)
     setStep(-1)
@@ -93,7 +93,7 @@ export default function IdeaReport() {
           <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>Print / PDF</button>
           {report && (
             <span className={`pill ${report.live ? 'pill-ok' : 'pill-demo'}`}>
-              {report.live ? 'Backend agent run + labelled estimates' : 'Demo estimate — backend offline'}
+              {report.live ? 'Backend agent run + labelled estimates' : report.demoResearch ? 'Demo research — seeded CampusKart idea for testing' : 'Demo estimate — backend offline'}
             </span>
           )}
           {report?.score != null && <span className="pill">Score {report.score}/100</span>}

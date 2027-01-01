@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { store, getProjectId, setProjectId } from '../services/storage.js'
 import { getSession, signOut } from '../services/auth.js'
-import { getProfile } from '../services/profile.js'
+import { getProfile, seedDemoData } from '../services/profile.js'
 import { probeBackend } from '../services/api.js'
 import Toast from '../components/Toast.jsx'
 
@@ -104,6 +104,9 @@ export default function Settings() {
           </p>
           <div className="doc-actions">
             <button className="btn btn-ghost btn-sm" onClick={exportData}>Export JSON</button>
+            <button className="btn btn-ghost btn-sm"
+              onClick={() => { seedDemoData(true); setToast('Demo idea + research re-seeded'); location.hash = '#/app/dashboard' }}>
+              Reset demo data</button>
             <button className="btn btn-sm" onClick={wipe}>Delete local data</button>
           </div>
         </section>

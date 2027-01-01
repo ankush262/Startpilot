@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 
 from app.schemas.marketing import (
-    CalendarIdea, GeneratePostRequest, PostVariant, QueueItem,
+    CalendarIdea, GeneratePostRequest, PostVariant, QueueItem, StartupProfileIn, TopicIdea,
 )
 
 BEST_TIMES = {
@@ -121,6 +121,46 @@ def rewrite_post(text: str, tone: str, instruction: str) -> str:
     if not any("?" in ln or "comment" in ln.lower() or "DM" in ln for ln in lines):
         out.insert(-2, "What do you think? Tell me in the comments.")
     return "\n".join(out)
+
+
+def topic_ideas(profile: StartupProfileIn, findings: list[str] | None = None) -> list[TopicIdea]:
+    """8-12 LinkedIn topics auto-derived from the idea profile (+ report findings).
+    Deterministic so it works keyless; every topic names the actual idea."""
+    p = profile
+    name = p.name or "our startup"
+    cust = p.customer or "our first customers"
+    loc = p.location or "India"
+    rows = [
+        ("Why I started " + name, f"I almost didn't start {name}. Here's the moment that changed my mind.",
+         f"Founder story anchored in the problem: {p.problem or p.pitch}", "founder story", "awareness", "Story post"),
+        (f"The hidden cost {cust} pay every cycle", f"Nobody talks about what {cust.lower()} quietly waste — until you add it up.",
+         f"Problem education using: {p.problem}", "problem education", "engagement", "Carousel/list"),
+        (f"Building {name} in public — week one honest notes", f"Week 1 of building {name} in {loc}. What worked, what flopped:",
+         f"Build-in-public from stage '{p.stage or 'idea'}'; built so far: {p.built or 'prototype'}", "build-in-public", "awareness", "Text post + screenshot"),
+        (f"What {cust} told us when we actually asked", f"We asked {cust.lower()} one question. The answers broke our first plan.",
+         "Customer pain in their words; end with a question to spark comments", "customer pain", "engagement", "Quote + takeaway"),
+        (f"Why now is the right time for {p.sector or 'this market'} in {loc}", f"{p.sector or 'This market'} in {loc} is changing faster than people think.",
+         f"Market insight for {cust}; cite one number you can defend", "market insight", "awareness", "Educational post"),
+        (f"Introducing {name}: {p.pitch or 'what we are building'}", f"Excited to share what we're building: {name} 🚀",
+         f"Product update — solution: {p.solution or p.pitch}", "product update", "launch", "Announcement + demo"),
+        ("3 lessons from validating before building", "I was wrong about validation. It cost us weeks — here's the cheaper way:",
+         "Lesson learned: interviews, priced offer, paid commitments over praise", "lesson learned", "engagement", "List post"),
+        (f"How {name} will make money (honestly)", f"Our revenue model, in plain words: {p.revenue_model or 'still testing pricing'}",
+         "Transparent unit-economics post; invite pricing feedback", "market insight", "leads", "Educational post"),
+        (f"Calling {cust}: help us get this right", f"If you're one of {cust.lower()}, I need 15 minutes of your honesty.",
+         "Community/recruiting pilot users with a clear DM call-to-action", "community", "leads", "Question post"),
+        (f"From {p.stage or 'idea'} to first pilot in {loc}", f"The 30-day plan to take {name} from {p.stage or 'idea'} to a real pilot:",
+         "Roadmap transparency; weekly progress updates to follow", "build-in-public", "awareness", "Roadmap post"),
+    ]
+    topics = [TopicIdea(title=t, hook=h, angle=a, category=c, goal=g, format=f)
+              for t, h, a, c, g, f in rows]
+    for finding in (findings or [])[:2]:
+        topics.append(TopicIdea(
+            title=f"What our research found: {finding[:70]}",
+            hook=f"Our research on {name} surfaced something we didn't expect:",
+            angle=f"Report finding — {finding}", category="market insight",
+            goal="engagement", format="Research insight post"))
+    return topics[:12]
 
 
 def calendar_ideas(profile_name: str = "StartPilot") -> list[CalendarIdea]:

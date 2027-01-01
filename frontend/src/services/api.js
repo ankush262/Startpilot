@@ -193,6 +193,7 @@ export const generateLinkedInPost = (body) => post('/agents/marketing/generate-p
 export const rewriteLinkedInPost = (body) => post('/agents/marketing/rewrite', body)
 export const marketingCalendar = (name) =>
   request(`${API_BASE}/agents/marketing/calendar?name=${encodeURIComponent(name || 'StartPilot')}`)
+export const marketingTopics = (body) => post('/agents/marketing/topics', body)
 export const marketingQueue = () => request(`${API_BASE}/agents/marketing/queue`)
 export const marketingQueueAdd = (body) => post('/agents/marketing/queue', body)
 export const marketingApprove = (id) => post(`/agents/marketing/queue/${id}/approve`, {})

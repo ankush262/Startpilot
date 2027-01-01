@@ -54,3 +54,22 @@ def test_queue_approve_publish_dummy_mode():
 
 def test_linkedin_not_configured_without_env():
     assert sana.linkedin_configured() is False
+
+
+def test_topic_ideas_auto_from_profile_and_findings():
+    from app.schemas.marketing import StartupProfileIn
+    profile = StartupProfileIn(
+        name="CampusKart", pitch="Campus marketplace for students",
+        problem="Students waste money each semester",
+        solution="Verified college-only marketplace",
+        customer="College students in Pune", sector="EdTech",
+        stage="Idea / prototype", location="Pune, India",
+        revenue_model="Commission on sales")
+    topics = sana.topic_ideas(profile, ["WhatsApp groups are the free incumbent"])
+    assert 8 <= len(topics) <= 12
+    cats = {t.category for t in topics}
+    assert {"founder story", "problem education", "build-in-public",
+            "customer pain", "market insight", "product update"} <= cats
+    assert all(t.title and t.hook and t.angle and t.goal and t.format for t in topics)
+    assert any("CampusKart" in t.title for t in topics)
+    assert any("research" in t.title.lower() for t in topics)

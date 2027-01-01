@@ -60,7 +60,7 @@ export default function Dashboard() {
         <div className="chips" style={{ marginBottom: 0 }}>
           {[profile.sector, profile.location, profile.stage].filter(Boolean)
             .map((c) => <span className="chip" key={c}>{c}</span>)}
-          {profile.isDemo && <span className="pill pill-demo">Demo idea — enter yours below</span>}
+          {profile.isDemo && <span className="pill pill-demo">Demo idea + demo research seeded — enter yours to replace</span>}
           <span className={`pill ${backend ? 'pill-ok' : backend === false ? 'pill-demo' : ''}`}>
             {backend === null ? 'Checking backend…' : backend ? 'Backend connected' : 'Demo mode — backend offline'}
           </span>
@@ -80,7 +80,7 @@ export default function Dashboard() {
       </section>
 
       <div className="bento stagger">
-        <ReadinessScore score={score} isDemo={score == null} />
+        <ReadinessScore score={score} isDemo={profile.isDemo || score == null} />
         <FounderTasks />
         <ReadinessTrend />
         <TeamActivity runs={shownRuns.length} reports={shownDocs.length} approvals={pending.length} />

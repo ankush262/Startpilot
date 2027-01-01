@@ -25,3 +25,14 @@
 .status-published { background: #E4EFE2; }
 .status-approved { background: #FBE9D9; }
 @media (max-width: 640px) { .li-actions .btn { flex: 1 1 45%; } }
+
+.topics-card { padding: 1.2rem; display: grid; gap: 1rem; }
+.topics-head { display: flex; justify-content: space-between; gap: 1rem; align-items: start; flex-wrap: wrap; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.topic-chip { text-align: left; display: grid; gap: .35rem; padding: .9rem; border-radius: 16px;
+  border: 1px solid var(--line); background: rgba(255,255,255,.65); cursor: pointer; font: inherit;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.topic-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(156,63,30,.14); }
+.topic-chip.active { border-color: #C85A32; background: linear-gradient(135deg,#FFF4EC,#FBE9D9);
+  box-shadow: 0 10px 24px rgba(200,90,50,.20); }
+.topic-chip .tag { justify-self: start; text-transform: capitalize; }

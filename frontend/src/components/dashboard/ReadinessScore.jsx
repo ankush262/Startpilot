@@ -1,10 +1,11 @@
 // ReadinessScore — prototype span7 card: big ring + breakdown bars.
 import useCountUp from '../../hooks/useCountUp.js'
-const BASE = [['Validation',81],['Planning',74],['Legal',54],['Funding',66],['Marketing',78]]
+import { DEMO_RESEARCH } from '../../data/demoResearch.js'
+const BASE = DEMO_RESEARCH.breakdown
 export default function ReadinessScore({ score, isDemo }) {
   const shown = score ?? 72
   const [ref, counted] = useCountUp(shown)
-  const rows = BASE.map(([label, v]) => [label, Math.max(8, Math.min(98, Math.round(v * shown / 72)))])
+  const rows = BASE.map(([label, v]) => [label, isDemo ? v : Math.max(8, Math.min(98, Math.round(v * shown / DEMO_RESEARCH.score)))])
   const C = 402
   return (
     <article className="card span-7 dash-card" ref={ref}>
@@ -29,7 +30,7 @@ export default function ReadinessScore({ score, isDemo }) {
               <output>{v}</output></div>
           ))}
           <p className="muted small" style={{margin:0}}>Scores are explained, not magic — tap any team member to see what raised or lowered it.
-            {isDemo && ' Demo score — run the Full Idea Report for yours.'}</p>
+            {isDemo && ' Demo research score (seeded CampusKart) — enter your idea for yours.'}</p>
           <a className="btn btn-ghost btn-sm" href="#/app/report" style={{justifySelf:'start'}}>{isDemo ? 'Get my real score →' : 'Re-run Full Idea Report →'}</a>
         </div>
       </div>

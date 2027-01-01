@@ -3,6 +3,7 @@
 // labelled demo reply when the backend is offline. History persists per
 // member (store 'chats'); a chatDraft from elsewhere auto-sends once on mount.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DEMO_RESEARCH } from '../data/demoResearch.js'
 import { TEAM, memberById } from '../data/team.js'
 import { demoReply } from '../data/demo.js'
 import { runResearch, runFullValidation, runRagAssistant, summarizeReport } from '../services/api.js'
@@ -127,7 +128,7 @@ export default function Chat() {
     </aside>
   )
 
-  const suggested = [...new Set([member.quick, 'Give full detail report of my idea',
+  const suggested = [...new Set([member.quick, ...(getProfile().isDemo ? DEMO_RESEARCH.chatPrompts : []), 'Give full detail report of my idea',
     'Who are my competitors?', 'Legal steps in India', 'Funding options for my stage',
     'How do I get first 100 users?'])]
 

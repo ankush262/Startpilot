@@ -49,15 +49,17 @@ const scoreOf = (report) => {
 
 // Returns { profile, live, generatedAt, verdict, score, sections[], citations[] }
 // Each section: { id, title, owner, confidence, source: 'backend'|'profile'|'estimate', body: markdown }
-export function buildIdeaReport(profile, backend = {}) {
+export function buildIdeaReport(profile, backend = {}, demoResearch = null) {
+  const demo = profile.isDemo ? demoResearch : null
   const { validation, research, synthesis } = backend
   const live = Boolean(validation || research)
   const p = profile
-  const score = scoreOf(validation) ?? scoreOf(research)
+  const score = scoreOf(validation) ?? scoreOf(research) ?? demo?.score ?? null
   const verdict = deepFind(validation, ['verdict', 'executive_summary', 'summary'])
     || deepFind(synthesis, ['answer', 'summary'])
-    || null
+    || demo?.verdict || null
   const competitors = [...collectCompetitors(research), ...collectCompetitors(validation)]
+  if (!competitors.length && demo?.competitors) competitors.push(...demo.competitors)
   const citations = [...collectCitations(research), ...collectCitations(validation), ...collectCitations(synthesis)]
     .filter((c, i, a) => a.findIndex((x) => (x.url || x.title) === (c.url || c.title)) === i).slice(0, 12)
   const unknowns = asList(validation?.unknowns || research?.unknowns)
@@ -68,7 +70,7 @@ export function buildIdeaReport(profile, backend = {}) {
   const sections = [
     S('verdict', 'Executive verdict', 'Meera · Validation & Strategy', live ? 'Backend run' : 'Demo estimate', live ? 'backend' : 'estimate', [
       verdict || `**${p.name}** targets a real, repeatable pain for ${p.customer.toLowerCase()}. The idea is testable cheaply: the smallest proof is 30 customer conversations and one paid pilot, not more features.`,
-      score != null ? `**Validation score: ${score}/100** (from backend run).` : '**Validation score: not yet scored** — run with backend connected for a scored verdict. Demo reading: promising, unproven.',
+      score != null ? `**Validation score: ${score}/100** (${live ? 'backend run' : 'demo research — seeded for testing'}).` : '**Validation score: not yet scored** — run with backend connected for a scored verdict. Demo reading: promising, unproven.',
       `- **Strongest point:** clear customer (${p.customer}) and a problem that repeats every term/cycle.`,
       `- **Biggest risk:** willingness to pay. Free alternatives (WhatsApp groups, general marketplaces, ChatGPT) set the price ceiling.`,
       `- **Decision rule:** continue only if strangers pay or pre-commit; compliments are not validation.`,
@@ -83,7 +85,7 @@ export function buildIdeaReport(profile, backend = {}) {
     ].join('\n')),
 
     S('market', 'Market size — TAM / SAM / SOM', 'Aarav · Research & Intelligence', 'Estimate — assumptions labelled', 'estimate', [
-      deepFind(research, ['market_size', 'market_summary', 'tam']) || 'Backend did not return sourced market sizing in this run, so the frame below is an **assumption-based estimate** — replace each input with a cited source before pitching.',
+      deepFind(research, ['market_size', 'market_summary', 'tam']) || demo?.marketNote || 'Backend did not return sourced market sizing in this run, so the frame below is an **assumption-based estimate** — replace each input with a cited source before pitching.',
       '',
       '| Layer | Meaning | How to size it honestly |',
       '|---|---|---|',
@@ -115,7 +117,8 @@ export function buildIdeaReport(profile, backend = {}) {
 
     S('validation', 'Validation evidence', 'Meera · Validation & Strategy', live ? 'Backend run' : 'Plan', live ? 'backend' : 'estimate', [
       deepFind(validation, ['validation_summary', 'evidence_summary', 'recommendation'])
-        || 'No scored validation evidence yet. Run the test below before building more.',
+        || (demo ? ['**Demo research findings (seeded for testing):**', ...demo.findings.map((f) => `- ${f}`)].join('\n')
+                 : 'No scored validation evidence yet. Run the test below before building more.'),
       '',
       '**2-week test (pass/fail decided in advance):**',
       '- 30 problem interviews with the exact customer; record current workaround + cost.',
@@ -194,7 +197,7 @@ export function buildIdeaReport(profile, backend = {}) {
     ].join('\n')),
   ]
 
-  return { profile: p, live, score, generatedAt: new Date().toISOString(), sections, citations }
+  return { profile: p, live, demoResearch: Boolean(demo), score, generatedAt: new Date().toISOString(), sections, citations }
 }
 
 export function reportToMarkdown(report) {

@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react'
 import PostCard from '../components/marketing/PostCard.jsx'
 import QueueList from '../components/marketing/QueueList.jsx'
 import CalendarStrip from '../components/marketing/CalendarStrip.jsx'
-import { getProfile } from '../services/profile.js'
+import { getProfile, getDemoResearch } from '../services/profile.js'
+import { localTopics } from '../data/demoResearch.js'
 import {
   generateLinkedInPost, marketingApprove, marketingCalendar, marketingDelete,
-  marketingPublish, marketingQueue, marketingQueueAdd, marketingStatus,
+  marketingPublish, marketingQueue, marketingQueueAdd, marketingStatus, marketingTopics,
 } from '../services/api.js'
 
 const GOALS = ['awareness', 'engagement', 'leads', 'hiring', 'launch']
@@ -41,11 +42,36 @@ export default function Marketing() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
+  const [topics, setTopics] = useState([])
+  const [topicsBusy, setTopicsBusy] = useState(false)
+  const [selectedTopic, setSelectedTopic] = useState(null)
+
+  // Auto topics: derived from the saved idea (+ demo/report findings) on load.
+  async function loadTopics(autoFill = true) {
+    setTopicsBusy(true)
+    const findings = getDemoResearch()?.findings || []
+    const payloadProfile = { ...profile, revenue_model: profile.revenueModel,
+      funding_need: profile.fundingNeed }
+    try {
+      const res = await marketingTopics({ profile: payloadProfile, findings })
+      setTopics(res.topics)
+      if (autoFill && res.topics[0]) pickTopic(res.topics[0], false)
+    } catch {
+      const local = localTopics(profile, findings)
+      setTopics(local)
+      if (autoFill && local[0]) pickTopic(local[0], false)
+    } finally { setTopicsBusy(false) }
+  }
+  function pickTopic(t, announce = true) {
+    setSelectedTopic(t); setTopic(t.title); setGoal(t.goal || 'awareness')
+    if (announce) say(`Topic set: ${t.title}`)
+  }
 
   const refreshQueue = () => marketingQueue().then(setQueue).catch(() => {})
   useEffect(() => {
     marketingStatus().then((s) => setMode(s.mode)).catch(() => setMode('dummy'))
     marketingCalendar(profile.name).then(setCalendar).catch(() => {})
+    loadTopics()
     refreshQueue()
   }, []) // eslint-disable-line
 
@@ -54,7 +80,7 @@ export default function Marketing() {
   async function generate() {
     setBusy(true)
     try {
-      const res = await generateLinkedInPost({ topic, goal, tone, audience,
+      const res = await generateLinkedInPost({ topic: selectedTopic ? `${topic} — ${selectedTopic.angle}` : topic, goal, tone, audience,
         use_profile: useProfile, profile })
       setVariants(res.variants); setNote(res.note || '')
     } catch {
@@ -92,9 +118,36 @@ export default function Marketing() {
           posted automatically. <span className="pill">{mode === 'live' ? 'LinkedIn connected' : 'Dummy mode — safe to test'}</span></p>
       </header>
 
+      <section className="card glass topics-card">
+        <div className="topics-head">
+          <div>
+            <h2 style={{ margin: 0 }}>Auto topics for {profile.name}</h2>
+            <p className="muted small" style={{ margin: '.3rem 0 0' }}>
+              Sana derived these from your idea{profile.isDemo ? ' + demo research' : ''} automatically —
+              tap one and it fills the composer. No need to think of a topic.
+            </p>
+          </div>
+          <button className="btn btn-ghost btn-sm" disabled={topicsBusy} onClick={() => loadTopics(false)}>
+            {topicsBusy ? 'Thinking…' : '↻ Refresh topics'}</button>
+        </div>
+        <div className="topic-grid stagger">
+          {topics.map((t) => (
+            <button key={t.title} type="button"
+              className={`topic-chip${selectedTopic?.title === t.title ? ' active' : ''}`}
+              onClick={() => pickTopic(t)}>
+              <span className="tag">{t.category}</span>
+              <strong>{t.title}</strong>
+              <span className="muted small">{t.hook}</span>
+              <span className="muted small">{t.format} · goal: {t.goal}</span>
+            </button>
+          ))}
+          {!topics.length && <p className="muted small">Sana is deriving topics from your idea…</p>}
+        </div>
+      </section>
+
       <section className="card glass composer">
         <label>Topic<input value={topic} onChange={(e) => setTopic(e.target.value)}
-          placeholder="e.g. launching our pilot in 3 colleges" /></label>
+          placeholder="Auto-filled from your idea topics above — edit if you like" /></label>
         <div className="composer-row">
           <label>Goal<select value={goal} onChange={(e) => setGoal(e.target.value)}>
             {GOALS.map((g) => <option key={g}>{g}</option>)}</select></label>

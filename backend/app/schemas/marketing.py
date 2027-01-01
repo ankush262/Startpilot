@@ -11,6 +11,10 @@ class StartupProfileIn(BaseModel):
     sector: str = ""
     stage: str = ""
     location: str = "Pune, India"
+    revenue_model: str = ""
+    built: str = ""
+    team: str = ""
+    funding_need: str = ""
 
 
 class GeneratePostRequest(BaseModel):
@@ -75,3 +79,23 @@ class PublishResult(BaseModel):
     mode: str  # dummy|live
     linkedin_post_id: str
     message: str
+
+
+class TopicsRequest(BaseModel):
+    profile: StartupProfileIn = StartupProfileIn()
+    findings: list[str] = []  # report findings, if the user already ran one
+
+
+class TopicIdea(BaseModel):
+    title: str
+    hook: str
+    angle: str
+    category: str  # founder story|problem education|build-in-public|customer pain|market insight|product update|lesson learned|community
+    goal: str
+    format: str
+
+
+class TopicsResponse(BaseModel):
+    agent: str = "Sana · Marketing & Growth"
+    source: str = "profile"  # profile|profile+report
+    topics: list[TopicIdea]
