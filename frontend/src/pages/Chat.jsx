@@ -10,6 +10,7 @@ import { runResearch, runFullValidation, runRagAssistant, summarizeReport } from
 import { store, getProjectId } from '../services/storage.js'
 import { getProfile, profileContext } from '../services/profile.js'
 import Markdown from '../components/Markdown.jsx'
+import Loader from '../components/Loader.jsx'
 
 async function askBackend(member, text) {
   const profile = getProfile()
@@ -183,12 +184,12 @@ export default function Chat() {
                 </div>
               ))}
               {busyFor === member.id && (
-                <div className="msg-ai msg-in" aria-label={`${member.name} is working`}>
+                <div className="msg-ai msg-in">
                   <div className="who">
                     <span className="avatar avatar-sm" aria-hidden>{member.name[0]}</span>
                     <strong>{member.name}</strong>
-                    <span className="typing" aria-hidden><i /><i /><i /></span>
                   </div>
+                  <Loader size="sm" label={`${member.name} is working…`} />
                 </div>
               )}
               <div ref={endRef} />

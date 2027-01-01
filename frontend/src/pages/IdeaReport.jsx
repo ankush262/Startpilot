@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Markdown from '../components/Markdown.jsx'
 import IdeaForm from '../components/IdeaForm.jsx'
+import Loader from '../components/Loader.jsx'
 import ScoreCard from '../components/report/ScoreCard.jsx'
 import MarketBars from '../components/report/MarketBars.jsx'
 import RoadmapTimeline from '../components/report/RoadmapTimeline.jsx'
@@ -100,6 +101,7 @@ export default function IdeaReport() {
         </div>
         {step >= 0 && (
           <div style={{ marginTop: '1.2rem' }} aria-label="Generating report">
+            <Loader label={STEPS[step]} />
             <div className="skeleton" style={{ height: 18, width: '55%', margin: '.6rem 0' }} />
             <div className="skeleton" style={{ height: 18, width: '82%', margin: '.6rem 0' }} />
             <div className="skeleton" style={{ height: 18, width: '68%', margin: '.6rem 0' }} />

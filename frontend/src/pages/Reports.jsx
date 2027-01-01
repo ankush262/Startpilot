@@ -5,6 +5,7 @@ import { getProjectAgentRuns } from '../services/api.js'
 import { DEMO_REPORTS } from '../data/demo.js'
 import { getProjectId } from '../services/storage.js'
 import EmptyState from '../components/EmptyState.jsx'
+import Loader from '../components/Loader.jsx'
 
 // Which cofounder owns which backend agent (for the chat link).
 const AGENT_MEMBER = [
@@ -49,6 +50,7 @@ export default function Reports() {
 
       {runs === undefined ? (
         <div className="card" aria-label="Loading agent runs">
+          <Loader label="Loading agent runs…" />
           {[62, 84, 45, 70].map((w) => (
             <div className="skeleton" key={w} style={{ height: 18, width: `${w}%`, margin: '.8rem 0' }} />
           ))}

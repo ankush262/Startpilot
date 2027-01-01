@@ -1,0 +1,245 @@
+/* From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/slimy-tiger-93
+   MIT License, Copyright (c) Nawsome
+
+   Loader styles, adapted for StartPilot: class names and keyframes are
+   scoped/renamed with the sp-loader prefix (the original .loadingspinner
+   and #square1-5 / square1-5 names were generic), and size variants scale
+   the original --square/--offset pair together. Look, timing and motion
+   are unchanged from the source; md is the original 26px/30px size.
+   prefers-reduced-motion already disables animation globally in base.css,
+   leaving the five squares visible and static. */
+
+.sp-loader-wrap {
+  --square: 26px;
+  --offset: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .9rem;
+  padding: .5rem 0;
+  text-align: center;
+}
+.sp-loader-wrap--sm { --square: 13px; --offset: 15px; gap: .6rem; }
+.sp-loader-wrap--lg { --square: 34px; --offset: 39px; }
+
+.sp-loader {
+  --duration: 2.4s;
+  --delay: 0.2s;
+  --timing-function: ease-in-out;
+  --in-duration: 0.4s;
+  --in-delay: 0.1s;
+  --in-timing-function: ease-out;
+  width: calc(3 * var(--offset) + var(--square));
+  height: calc(2 * var(--offset) + var(--square));
+  padding: 0;
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  flex: none;
+}
+
+.sp-loader__square {
+  display: inline-block;
+  background: darkorange;
+  border: none;
+  border-radius: 2px;
+  width: var(--square);
+  height: var(--square);
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  font-size: 6pt;
+  color: black;
+}
+
+.sp-loader__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.sp-loader__square--1 {
+  left: calc(0 * var(--offset));
+  top: calc(0 * var(--offset));
+  animation: sp-loader-square-1 var(--duration) var(--delay) var(--timing-function) infinite,
+             sp-loader-fadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.sp-loader__square--2 {
+  left: calc(0 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation: sp-loader-square-2 var(--duration) var(--delay) var(--timing-function) infinite,
+             sp-loader-fadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.sp-loader__square--3 {
+  left: calc(1 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation: sp-loader-square-3 var(--duration) var(--delay) var(--timing-function) infinite,
+             sp-loader-fadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.sp-loader__square--4 {
+  left: calc(2 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation: sp-loader-square-4 var(--duration) var(--delay) var(--timing-function) infinite,
+             sp-loader-fadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.sp-loader__square--5 {
+  left: calc(3 * var(--offset));
+  top: calc(1 * var(--offset));
+  animation: sp-loader-square-5 var(--duration) var(--delay) var(--timing-function) infinite,
+             sp-loader-fadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+@keyframes sp-loader-square-1 {
+  0% {
+    left: calc(0 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  8.333% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  100% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes sp-loader-square-2 {
+  0% {
+    left: calc(0 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  8.333% {
+    left: calc(0 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  16.67% {
+    left: calc(1 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  25.00% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  83.33% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  91.67% {
+    left: calc(1 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  100% {
+    left: calc(0 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+}
+
+@keyframes sp-loader-square-3 {
+  0%, 100% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  16.67% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  25.00% {
+    left: calc(1 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  33.33% {
+    left: calc(2 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  41.67% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  66.67% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  75.00% {
+    left: calc(2 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  83.33% {
+    left: calc(1 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  91.67% {
+    left: calc(1 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes sp-loader-square-4 {
+  0% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  33.33% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  41.67% {
+    left: calc(2 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  50.00% {
+    left: calc(3 * var(--offset));
+    top: calc(2 * var(--offset));
+  }
+  58.33% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  100% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes sp-loader-square-5 {
+  0% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  50.00% {
+    left: calc(3 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  58.33% {
+    left: calc(3 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  66.67% {
+    left: calc(2 * var(--offset));
+    top: calc(0 * var(--offset));
+  }
+  75.00% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+  100% {
+    left: calc(2 * var(--offset));
+    top: calc(1 * var(--offset));
+  }
+}
+
+@keyframes sp-loader-fadein {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.0;
+  }
+  100% {
+    transform: scale(1.0);
+    opacity: 1.0;
+  }
+}

@@ -9,6 +9,7 @@ import { openChat } from '../components/dashboard/ChatWithCofounder.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import Modal from '../components/Modal.jsx'
 import Toast from '../components/Toast.jsx'
+import Loader from '../components/Loader.jsx'
 
 const FILTERS = ['All', 'PPT', 'PDF', 'DOC', 'XLS', 'Generated', 'Uploaded']
 const normType = (name = '') => {
@@ -25,6 +26,7 @@ export default function Library() {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('All')
   const [drag, setDrag] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [preview, setPreview] = useState(null)
   const [lastDeleted, setLastDeleted] = useState(null) // {doc, index}
   const pendingDelete = useRef(null) // {doc, timer} — backend delete delayed for undo
@@ -42,14 +44,15 @@ export default function Library() {
   useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const uploadFile = async (file) => {
-    if (!file) return
+    if (!file || uploading) return
+    setUploading(true)
     try {
       await uploadProjectDocument(projectId, file)
       setToast('Uploaded to backend library'); load()
     } catch {
       setDocs((d) => [{ id: 'local-' + Date.now(), title: file.name + ' (demo, local only)', type: normType(file.name), folder: 'Uploaded', updated: 'Now' }, ...d])
       setToast('Backend offline — kept as demo entry')
-    }
+    } finally { setUploading(false) }
   }
 
   const flushPendingDelete = () => {
@@ -110,16 +113,22 @@ export default function Library() {
         {folders.map((f) => <span className="chip" key={f.id}>📁 {f.name}</span>)}
       </div>
 
-      <label className={`drop-zone ${drag ? 'drag' : ''}`}
+      <label className={`drop-zone ${drag ? 'drag' : ''}`} aria-busy={uploading}
         onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); uploadFile(e.dataTransfer.files?.[0]) }}>
-        <strong>Drop a document here, or click to upload</strong>
-        <p className="muted small" style={{ margin: '.4rem 0 0' }}>
-          Pitch decks, research, checklists — your cofounders cite these in answers.
-          {!live && ' Backend offline: uploads stay as labelled demo entries.'}
-        </p>
-        <input type="file" hidden onChange={(e) => uploadFile(e.target.files?.[0])} />
+        {uploading ? (
+          <Loader size="sm" label="Uploading document…" />
+        ) : (
+          <>
+            <strong>Drop a document here, or click to upload</strong>
+            <p className="muted small" style={{ margin: '.4rem 0 0' }}>
+              Pitch decks, research, checklists — your cofounders cite these in answers.
+              {!live && ' Backend offline: uploads stay as labelled demo entries.'}
+            </p>
+          </>
+        )}
+        <input type="file" hidden disabled={uploading} onChange={(e) => uploadFile(e.target.files?.[0])} />
       </label>
 
       <div className="bento stagger">

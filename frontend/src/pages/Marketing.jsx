@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import PostCard from '../components/marketing/PostCard.jsx'
 import QueueList from '../components/marketing/QueueList.jsx'
 import CalendarStrip from '../components/marketing/CalendarStrip.jsx'
+import Loader from '../components/Loader.jsx'
 import { getProfile, getDemoResearch } from '../services/profile.js'
 import { localTopics } from '../data/demoResearch.js'
 import {
@@ -41,6 +42,7 @@ export default function Marketing() {
   const [mode, setMode] = useState('dummy')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [busyLabel, setBusyLabel] = useState('Sana is working…')
   const [toast, setToast] = useState('')
   const [topics, setTopics] = useState([])
   const [topicsBusy, setTopicsBusy] = useState(false)
@@ -78,7 +80,7 @@ export default function Marketing() {
   const say = (msg) => { setToast(msg); setTimeout(() => setToast(''), 4200) }
 
   async function generate() {
-    setBusy(true)
+    setBusyLabel('Sana is writing your LinkedIn posts…'); setBusy(true)
     try {
       const res = await generateLinkedInPost({ topic: selectedTopic ? `${topic} — ${selectedTopic.angle}` : topic, goal, tone, audience,
         use_profile: useProfile, profile })
@@ -90,7 +92,7 @@ export default function Marketing() {
   }
 
   async function addToQueue(body, scheduledFor) {
-    setBusy(true)
+    setBusyLabel('Adding to your approval queue…'); setBusy(true)
     try {
       await marketingQueueAdd({ body, scheduled_for: scheduledFor, auto_approve: autoApprove })
       say(scheduledFor ? 'Scheduled — approve it in the queue to auto-post.' : 'Added to queue.')
@@ -99,7 +101,7 @@ export default function Marketing() {
   }
 
   async function publishNow(body) {
-    setBusy(true)
+    setBusyLabel('Publishing your post…'); setBusy(true)
     try {
       const item = await marketingQueueAdd({ body, scheduled_for: null, auto_approve: true })
       const res = await marketingPublish(item.id)
@@ -141,7 +143,9 @@ export default function Marketing() {
               <span className="muted small">{t.format} · goal: {t.goal}</span>
             </button>
           ))}
-          {!topics.length && <p className="muted small">Sana is deriving topics from your idea…</p>}
+          {!topics.length && (topicsBusy
+            ? <Loader size="sm" label="Sana is deriving topics from your idea…" />
+            : <p className="muted small">Sana is deriving topics from your idea…</p>)}
         </div>
       </section>
 
@@ -165,6 +169,12 @@ export default function Marketing() {
         </div>
         {note && <p className="muted small">{note}</p>}
       </section>
+
+      {busy && (
+        <section className="card glass" aria-label="Sana is working">
+          <Loader label={busyLabel} />
+        </section>
+      )}
 
       {variants.length > 0 && (
         <section className="li-grid">

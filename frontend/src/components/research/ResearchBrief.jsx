@@ -3,6 +3,7 @@
 // depth, optional competitors. Progress steps show while a run is live.
 import { useState } from 'react'
 import IdeaForm from '../IdeaForm.jsx'
+import Loader from '../Loader.jsx'
 
 export const FOCUS_OPTIONS = [
   ['full', 'Full research'], ['market', 'Market'], ['competitors', 'Competitors'],
@@ -87,6 +88,8 @@ export default function ResearchBrief({ profile, running, step, onRun, onProfile
             {running ? `Aarav is researching… ${RESEARCH_STEPS[step] || ''}` : 'Run research'}
           </button>
           {running && (
+            <>
+            <Loader size="sm" label={`Aarav is researching — ${RESEARCH_STEPS[step] || ''}…`} />
             <ol className="research-steps" aria-live="polite" aria-label="Research progress">
               {RESEARCH_STEPS.map((label, i) => (
                 <li key={label} className={i < step ? 'done' : i === step ? 'active' : ''}>
@@ -95,6 +98,7 @@ export default function ResearchBrief({ profile, running, step, onRun, onProfile
                 </li>
               ))}
             </ol>
+            </>
           )}
         </form>
       </div>
