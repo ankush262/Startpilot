@@ -1,9 +1,34 @@
 // TODO(backend-auth): FastAPI backend has no auth endpoints yet.
-// This is a LOCAL DEMO session only — never treat it as real security.
+// These are LOCAL sessions only — never treat them as real security.
+// Session types: 'user' (email form), 'demo' (demo account), 'guest' (skip for now).
 import { store } from './storage.js'
+
 export const getSession = () => store.get('session', null)
+
+function save(session) { store.set('session', session); return session }
+
 export function signInDemo({ name, email }) {
-  const session = { name: name || email.split('@')[0], email, demo:true, at:new Date().toISOString() }
-  store.set('session', session); return session
+  return save({ type: 'user', name: name || email.split('@')[0], email, demo: true, at: new Date().toISOString() })
 }
+
+// Instant demo account: Dev, founder of the prefilled CampusKart profile.
+export function demoLogin() {
+  return save({ type: 'demo', name: 'Dev', email: 'demo@startpilot.app', startup: 'CampusKart', demo: true, at: new Date().toISOString() })
+}
+
+// Skip for now: browse the workspace as guest, no account needed.
+export function guestLogin() {
+  return save({ type: 'guest', name: 'Guest', email: '', demo: true, at: new Date().toISOString() })
+}
+
 export const signOut = () => store.remove('session')
+
+// One-shot toast shown after navigating into the workspace.
+export const flashToast = (message) => { try { sessionStorage.setItem('sp-flash-toast', message) } catch {} }
+export function takeFlashToast() {
+  try {
+    const message = sessionStorage.getItem('sp-flash-toast')
+    if (message) sessionStorage.removeItem('sp-flash-toast')
+    return message || ''
+  } catch { return '' }
+}
