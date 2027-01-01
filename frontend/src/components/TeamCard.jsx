@@ -1,5 +1,6 @@
 // TeamCard — one cofounder, spotlight hover. Data comes from data/team.js.
-// Ask -> 1:1 chat. Optional onAssign(member) adds an "Assign task" button.
+// Ask -> 1:1 chat. Members with a workspace (Aarav -> Research) get an
+// "Open workspace" primary action. Optional onAssign adds "Assign task".
 import { useEffect, useRef, useState } from 'react'
 import StatusPill from './StatusPill.jsx'
 
@@ -35,7 +36,11 @@ export default function TeamCard({ member, onAssign }) {
         {member.skills.map((s) => <span className="tag" key={s}>{s}</span>)}
       </div>
       <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
-        <a className="btn btn-sm" href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
+        {member.workspace && (
+          <a className="btn btn-sm" href={`#/app/${member.workspace}`}>Open workspace</a>
+        )}
+        <a className={`btn btn-sm${member.workspace ? ' btn-ghost' : ''}`}
+          href={`#/app/chat?member=${member.id}`}>Ask {member.name}</a>
         {onAssign && (
           <button className="btn btn-ghost btn-sm" onClick={() => onAssign(member)}>
             Assign task

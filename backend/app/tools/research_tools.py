@@ -113,6 +113,96 @@ class DefaultResearchDataProvider:
 
         return await self._search_free_web(query, max_results, prior_warnings=warnings)
 
+    async def search_arxiv(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
+    async def search_ieee(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
+    async def search_google_scholar(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
+    async def search_news(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
+
+
+class DefaultResearchDataProvider:
+    """Default async provider supporting keyed APIs plus free no-key fallbacks."""
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+
+    def _headers(self) -> dict[str, str]:
+        return {"User-Agent": self._settings.user_agent}
+
+    async def search_web(self, query: str, max_results: int = 5) -> ProviderFetchResult:
+        """Query Tavily or Serper when configured, falling back to free web APIs."""
+        warnings: list[str] = []
+
+        if self._settings.tavily_api_key:
+            try:
+                async with httpx.AsyncClient(
+                    timeout=self._settings.http_timeout_seconds,
+                    headers=self._headers(),
+                ) as client:
+                    resp = await client.post(
+                        "https://api.tavily.com/search",
+                        json={
+                            "api_key": self._settings.tavily_api_key,
+                            "query": query,
+                            "max_results": max_results,
+                            "include_answer": False,
+                        },
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                items = [
+                    {
+                        "title": r.get("title", ""),
+                        "url": r.get("url"),
+                        "snippet": r.get("content", ""),
+                        "publisher": r.get("url", "").split("/")[2]
+                        if r.get("url") and "://" in r.get("url", "")
+                        else None,
+                        "published_at": r.get("published_date"),
+                    }
+                    for r in data.get("results", [])[:max_results]
+                ]
+                if items:
+                    return ProviderFetchResult(provider_name="tavily", status="live", items=items)
+            except Exception as exc:
+                warnings.append(f"Tavily search failed: {exc}")
+
+        if self._settings.serper_api_key:
+            try:
+                async with httpx.AsyncClient(
+                    timeout=self._settings.http_timeout_seconds,
+                    headers={
+                        **self._headers(),
+                        "X-API-KEY": self._settings.serper_api_key,
+                    },
+                ) as client:
+                    resp = await client.post(
+                        "https://google.serper.dev/search",
+                        json={"q": query, "num": max_results},
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                items = [
+                    {
+                        "title": r.get("title", ""),
+                        "url": r.get("link"),
+                        "snippet": r.get("snippet", ""),
+                        "publisher": r.get("source"),
+                        "published_at": r.get("date"),
+                    }
+                    for r in data.get("organic", [])[:max_results]
+                ]
+                if items:
+                    return ProviderFetchResult(
+                        provider_name="serper",
+                        status="live",
+                        items=items,
+                        warnings=warnings,
+                    )
+            except Exception as exc:
+                warnings.append(f"Serper search failed: {exc}")
+
+        return await self._search_free_web(query, max_results, prior_warnings=warnings)
+
     async def _search_free_web(
         self,
         query: str,
@@ -123,6 +213,9 @@ class DefaultResearchDataProvider:
         """Free no-key web discovery via Wikipedia, GitHub, Hacker News, and DuckDuckGo APIs."""
         warnings = list(prior_warnings or [])
         items: list[dict[str, Any]] = []
+        # Free public APIs return nothing for very long research queries;
+        # search with a shortened keyword query instead.
+        short_query = " ".join(query.split()[:8])
 
         async with httpx.AsyncClient(
             timeout=self._settings.http_timeout_seconds,

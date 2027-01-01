@@ -30,6 +30,62 @@ class ResearchCapability(str, Enum):
     BLOG_ARTICLE_DISCOVERY = "blog_article_discovery"
 
 
+class ResearchFocus(str, Enum):
+    """Which slice of Aarav's research a run should concentrate on."""
+
+    FULL = "full"
+    MARKET = "market"
+    COMPETITORS = "competitors"
+    CUSTOMER = "customer"
+    TRENDS = "trends"
+
+
+class ResearchDepth(str, Enum):
+    """How many results per source a run should pull."""
+
+    QUICK = "quick"
+    STANDARD = "standard"
+    DEEP = "deep"
+
+
+# Capabilities each focus mode runs. ``full`` is every capability; a narrower
+# focus intersects with the requested capabilities (see
+# ``ResearchIntelligenceRequest.effective_capabilities``).
+FOCUS_CAPABILITIES: dict[ResearchFocus, tuple[ResearchCapability, ...]] = {
+    ResearchFocus.FULL: tuple(ResearchCapability),
+    ResearchFocus.MARKET: (
+        ResearchCapability.MARKET_TRENDS,
+        ResearchCapability.TAM_SAM_SOM,
+        ResearchCapability.INDUSTRY_REPORTS,
+        ResearchCapability.SWOT,
+        ResearchCapability.GAP_ANALYSIS,
+        ResearchCapability.OPPORTUNITY_DETECTION,
+        ResearchCapability.LATEST_NEWS_AGGREGATION,
+    ),
+    ResearchFocus.COMPETITORS: (
+        ResearchCapability.COMPETITOR_ANALYSIS,
+        ResearchCapability.EXISTING_SOLUTION_ANALYSIS,
+        ResearchCapability.GAP_ANALYSIS,
+        ResearchCapability.SWOT,
+        ResearchCapability.STARTUP_FAILURE_RESEARCH,
+    ),
+    ResearchFocus.CUSTOMER: (
+        ResearchCapability.CUSTOMER_PAIN_POINTS,
+        ResearchCapability.EXISTING_SOLUTION_ANALYSIS,
+        ResearchCapability.GAP_ANALYSIS,
+        ResearchCapability.OPPORTUNITY_DETECTION,
+    ),
+    ResearchFocus.TRENDS: (
+        ResearchCapability.MARKET_TRENDS,
+        ResearchCapability.EMERGING_TECHNOLOGY_TRACKING,
+        ResearchCapability.LATEST_NEWS_AGGREGATION,
+        ResearchCapability.BLOG_ARTICLE_DISCOVERY,
+        ResearchCapability.RESEARCH_PAPER_DISCOVERY,
+        ResearchCapability.INDUSTRY_REPORTS,
+    ),
+}
+
+
 class TamSamSomInputs(BaseModel):
     """Explicit assumptions for deterministic TAM/SAM/SOM calculation."""
 
@@ -48,6 +104,15 @@ class ResearchIntelligenceRequest(BaseModel):
     target_market: str = Field(..., min_length=2)
     target_customer: str | None = None
     geography: str = "Global"
+    # Optional startup-profile fields; when present they sharpen every search
+    # query (see ResearchIntelligenceAgent._build_search_context).
+    problem: str | None = None
+    solution: str | None = None
+    sector: str | None = None
+    stage: str | None = None
+    revenue_model: str | None = None
+    focus: ResearchFocus = ResearchFocus.FULL
+    depth: ResearchDepth = ResearchDepth.STANDARD
     competitors: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
     capabilities: list[ResearchCapability] = Field(
@@ -55,6 +120,38 @@ class ResearchIntelligenceRequest(BaseModel):
     )
     tam_inputs: TamSamSomInputs | None = None
     max_results_per_source: int = Field(default=8, ge=1, le=20)
+
+    def effective_capabilities(self) -> list[ResearchCapability]:
+        """Capabilities this run actually executes, in canonical order.
+
+        Backward compatible: ``focus=full`` (the default) runs exactly the
+        requested capabilities, as before. A narrower focus restricts the
+        requested set to that focus's capabilities; if that intersection is
+        empty (explicit capabilities all outside the focus), the focus set
+        itself runs so the run is never silently empty.
+        """
+        requested = set(self.capabilities)
+        if self.focus is ResearchFocus.FULL:
+            selected = requested
+        else:
+            selected = requested & set(FOCUS_CAPABILITIES[self.focus])
+            if not selected:
+                selected = set(FOCUS_CAPABILITIES[self.focus])
+        return [cap for cap in ResearchCapability if cap in selected]
+
+    @property
+    def effective_max_results_per_source(self) -> int:
+        """Per-source result cap after applying ``depth``.
+
+        ``standard`` keeps the caller's ``max_results_per_source`` (default 8,
+        unchanged from before); ``quick`` caps it at 3 and ``deep`` raises it
+        to at least 15 (never above the schema maximum of 20).
+        """
+        if self.depth is ResearchDepth.QUICK:
+            return min(3, self.max_results_per_source)
+        if self.depth is ResearchDepth.DEEP:
+            return min(20, max(15, self.max_results_per_source))
+        return self.max_results_per_source
 
 
 class CompetitorCandidate(BaseModel):
@@ -251,6 +348,16 @@ class ResearchIntelligenceReport(BaseModel):
     startup_idea: str
     target_market: str
     geography: str
+    focus: ResearchFocus = ResearchFocus.FULL
+    depth: ResearchDepth = ResearchDepth.STANDARD
+    # Deterministic digest of the structured findings below: counts and the
+    # top opportunity/trend/pain point when present, with estimates and
+    # unknowns labelled as such. Never introduces facts of its own.
+    executive_summary: str = ""
+    # 0-1, derived only from citation count vs. weighted unknowns (see
+    # ResearchIntelligenceAgent._confidence). 0 when nothing was cited.
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    next_research_actions: list[str] = Field(default_factory=list)
     competitor_candidates: list[CompetitorCandidate] = Field(default_factory=list)
     competitor_discovery_query: str | None = None
     competitor_analysis: list[CompetitorProfile] = Field(default_factory=list)
@@ -274,3 +381,45 @@ class ResearchIntelligenceReport(BaseModel):
     conflicts: list[SourceConflict] = Field(default_factory=list)
     unknowns: list[EvidenceGap] = Field(default_factory=list)
     metadata: AgentRunMetadata
+
+
+class ResearchAgentStatus(BaseModel):
+    """Public status of Aarav, the Research & Intelligence teammate.
+
+    Provider fields are configured/not-configured booleans only; secret
+    values are never included.
+    """
+
+    teammate: str = "Aarav"
+    role: str = "Research & Intelligence"
+    agent_id: str = "research_market_intelligence"
+    status: str = "available"
+    capabilities: list[str] = Field(
+        default_factory=lambda: [cap.value for cap in ResearchCapability]
+    )
+    capability_count: int = len(ResearchCapability)
+    focus_modes: dict[str, list[str]] = Field(
+        default_factory=lambda: {
+            focus.value: [cap.value for cap in caps]
+            for focus, caps in FOCUS_CAPABILITIES.items()
+        }
+    )
+    depth_modes: list[str] = Field(
+        default_factory=lambda: [depth.value for depth in ResearchDepth]
+    )
+    llm_provider_configured: bool = False
+    llm_required: bool = False
+    search_provider_configured: bool = False
+    free_search_fallback_available: bool = True
+    providers: dict[str, bool] = Field(default_factory=dict)
+    evidence_policy: str = (
+        "Every finding is tied to a citation where a source was retrieved; "
+        "anything not retrieved is reported as an explicit unknown with a "
+        "suggested experiment, and market sizing is labelled an estimate "
+        "built only from supplied assumptions — figures are never invented."
+    )
+    note: str = (
+        "Aarav runs deterministically over search providers (keyed Tavily/"
+        "Serper/NewsAPI/IEEE/SerpAPI when configured, free no-key fallbacks "
+        "otherwise); an LLM key is not required for research runs."
+    )

@@ -16,12 +16,13 @@ import Reports from './pages/Reports.jsx'
 import IdeaReport from './pages/IdeaReport.jsx'
 import Settings from './pages/Settings.jsx'
 import Marketing from './pages/Marketing.jsx'
+import Research from './pages/Research.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 const WORKSPACE = {
   dashboard:['Dashboard',Dashboard], team:['Your Team',Team], chat:['Chat',Chat],
   library:['Library',Library], pulse:['Startup Pulse',StartupPulse],
-  approvals:['Approvals',Approvals], reports:['Reports',Reports], report:['Full Idea Report',IdeaReport], settings:['Settings',Settings], marketing:['Marketing · Sana',Marketing],
+  approvals:['Approvals',Approvals], reports:['Reports',Reports], report:['Full Idea Report',IdeaReport], settings:['Settings',Settings], marketing:['Marketing · Sana',Marketing], research:['Research · Aarav',Research],
 }
 function useHashRoute(){
   const [hash,setHash]=useState(location.hash||'#/')

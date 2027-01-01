@@ -1,0 +1,155 @@
+/* research.css — Aarav · Research & Intelligence workspace.
+   Warm Editorial bento on a 20-column grid so rows land on the exact
+   splits: 67/33 (13/7), 50/50 (10/10), 70/30 (14/6). Tablet pairs,
+   mobile stacks. Motion reuses .stagger / .msg-in from motion.css. */
+
+.research-page { display: grid; gap: 1.2rem; }
+
+/* Header — Aarav identity */
+.research-header {
+  display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap;
+  padding: 1.4rem 1.6rem;
+}
+.research-avatar { width: 64px; height: 64px; font-size: 1.5rem; }
+.research-skills { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .7rem; }
+.research-header-side {
+  display: grid; gap: .6rem; justify-items: end; margin-left: auto;
+}
+
+/* Brief — profile summary left, form right */
+.research-brief { padding: 1.4rem 1.6rem; }
+.research-brief-grid {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 1.6rem; align-items: start;
+}
+.research-profile-tiles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem;
+}
+.research-profile-tiles .stat-tile b { font-size: 1rem; font-family: var(--font-ui); }
+.research-form { display: grid; gap: .2rem; }
+.research-form .field { margin: .45rem 0; }
+.research-form .btn { justify-content: center; margin-top: .7rem; }
+
+/* Run progress steps */
+.research-steps {
+  list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .55rem;
+}
+.research-steps li {
+  display: flex; align-items: center; gap: .6rem; color: var(--muted);
+  font-size: .92rem; transition: color var(--dur) var(--ease-out);
+}
+.research-steps li.active { color: var(--text); font-weight: 650; }
+.research-steps li.done { color: var(--sage); }
+.research-step-dot {
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .74rem; font-weight: 800;
+  background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+}
+.research-steps li.active .research-step-dot {
+  background: var(--gradient); color: #fff; border-color: transparent;
+  box-shadow: var(--shadow-glow); animation: pulse 2s var(--ease-in-out) infinite;
+}
+.research-steps li.done .research-step-dot {
+  background: #E6EFE4; color: var(--sage); border-color: transparent;
+}
+
+/* Results head — source label + actions */
+.research-results-head {
+  display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;
+}
+
+/* Bento grid */
+.research-grid {
+  display: grid; grid-template-columns: repeat(20, 1fr);
+  gap: 1.1rem; align-items: stretch;
+}
+.research-grid > * { min-width: 0; }
+.rs-6 { grid-column: span 6; }   /* 30% */
+.rs-7 { grid-column: span 7; }   /* 35% ~ 33 */
+.rs-10 { grid-column: span 10; } /* 50% */
+.rs-13 { grid-column: span 13; } /* 65% ~ 67 */
+.rs-14 { grid-column: span 14; } /* 70% */
+.research-card { padding: 1.35rem 1.45rem; overflow: hidden; }
+.research-card::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, #B04A26, #D98E4A);
+  border-radius: 4px 0 0 4px; opacity: .9;
+}
+.research-empty { margin: 0; }
+.research-subhead {
+  margin: 1.1rem 0 .45rem; font-size: .82rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent-deep);
+}
+.research-subhead:first-of-type { margin-top: .2rem; }
+.research-meta { margin-left: .45rem; white-space: nowrap; }
+
+/* Lists inside cards */
+.research-list { margin: 0; padding-left: 1.15rem; display: grid; gap: .5rem; font-size: .94rem; }
+.research-list li { overflow-wrap: anywhere; }
+.research-list li::marker { color: var(--accent); }
+
+/* Confidence */
+.research-confidence-num {
+  font-family: var(--font-serif); font-size: 3rem; line-height: 1; margin: .2rem 0 .7rem;
+}
+.research-confidence-num small { font-size: 1rem; color: var(--muted); font-family: var(--font-ui); }
+.research-confidence-text { font-size: 2rem; }
+.research-confidence-label { font-weight: 700; color: var(--accent-deep); margin: .6rem 0 0; }
+.research-breakdown {
+  list-style: none; margin: 1rem 0 0; padding: .8rem 0 0;
+  border-top: 1px solid var(--line); display: grid; gap: .4rem; font-size: .9rem;
+}
+.research-breakdown li { display: flex; justify-content: space-between; gap: 1rem; }
+
+/* Market TAM / SAM / SOM tiles */
+.research-tam {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: .7rem; margin-bottom: .8rem;
+}
+.research-tam .stat-tile b { font-size: 1.05rem; overflow-wrap: anywhere; }
+
+/* Competitors */
+.research-competitors { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.research-competitors > li {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: .85rem 1rem;
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+.research-competitors > li:hover { transform: translateY(-2px); box-shadow: var(--shadow-rest); }
+.research-competitor-head { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; }
+.research-sw p { margin: .35rem 0 0; }
+
+/* SWOT 2x2 */
+.research-swot { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.research-swot-cell {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: .8rem .9rem;
+}
+.research-swot-cell strong { display: block; margin-bottom: .45rem; color: var(--accent-deep); }
+.research-swot-cell .research-list { font-size: .88rem; }
+
+/* Citations */
+.research-citations { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.research-citations li { overflow-wrap: anywhere; font-size: .94rem; }
+
+/* Tablet: two columns — wide cards full row, narrow cards pair */
+@media (max-width: 1020px) {
+  .research-brief-grid { grid-template-columns: 1fr; }
+  .research-grid { grid-template-columns: repeat(2, 1fr); }
+  .rs-6, .rs-7 { grid-column: span 1; }
+  .rs-10, .rs-13, .rs-14 { grid-column: span 2; }
+}
+/* Mobile: single-column stack, actions full width */
+@media (max-width: 640px) {
+  .research-grid { grid-template-columns: 1fr; gap: .9rem; }
+  .research-grid > * { grid-column: span 1 !important; }
+  .research-card { padding: 1.15rem 1.15rem 1.15rem 1.3rem; }
+  .research-header, .research-brief { padding: 1.15rem; }
+  .research-header-side { justify-items: start; margin-left: 0; }
+  .research-results-head .btn { flex: 1 1 100%; justify-content: center; }
+  .research-swot { grid-template-columns: 1fr; }
+  .research-confidence-num { font-size: 2.4rem; }
+}
+@media print {
+  .research-card { break-inside: avoid; box-shadow: none; }
+  .research-card:hover { transform: none; }
+}

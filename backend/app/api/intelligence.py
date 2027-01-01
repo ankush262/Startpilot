@@ -19,6 +19,7 @@ from app.schemas.branding_identity import (
 from app.schemas.evidence import AgentRunRecord
 from app.schemas.rag_assistant import RagAssistantReport, RagAssistantRequest
 from app.schemas.research_intelligence import (
+    ResearchAgentStatus,
     ResearchIntelligenceReport,
     ResearchIntelligenceRequest,
 )
@@ -105,6 +106,34 @@ async def get_agent_capabilities(
 ) -> dict[str, dict[str, object]]:
     """List capabilities for Research (12), Social (9), Validation (7), and RAG (7)."""
     return service.list_capabilities()
+
+
+@router.get("/research/status", response_model=ResearchAgentStatus)
+async def get_research_agent_status() -> ResearchAgentStatus:
+    """Status of Aarav (Research & Intelligence): capabilities, focus/depth
+    modes, and provider configuration as booleans only — never secret values.
+    """
+    settings = get_settings()
+    providers = {
+        "tavily": bool(settings.tavily_api_key),
+        "serper": bool(settings.serper_api_key),
+        "news_api": bool(settings.news_api_key),
+        "ieee": bool(settings.ieee_api_key),
+        "serpapi": bool(settings.serpapi_key),
+    }
+    return ResearchAgentStatus(
+        llm_provider_configured=any(
+            bool(key)
+            for key in (
+                settings.openrouter_api_key,
+                settings.openai_api_key,
+                settings.gemini_api_key,
+                settings.anthropic_api_key,
+            )
+        ),
+        search_provider_configured=providers["tavily"] or providers["serper"],
+        providers=providers,
+    )
 
 
 @router.post(
