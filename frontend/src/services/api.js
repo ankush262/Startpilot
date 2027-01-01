@@ -157,3 +157,32 @@ export function deleteProjectDocument(projectId, documentId) {
     method: 'DELETE',
   })
 }
+
+// --- Added for StartPilot frontend: health probe + report summaries ---
+export async function getHealth() {
+  const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || ''
+  const res = await fetch(`${base}/health`, { headers:{Accept:'application/json'} })
+  if (!res.ok) throw new Error(`Health check failed (${res.status})`)
+  return res.json()
+}
+export async function probeBackend() {
+  try { const [health, caps] = await Promise.all([getHealth(), getCapabilities()]); return { connected:true, health, caps } }
+  catch { return { connected:false } }
+}
+// Turn any agent report into readable lines + citations for Chat/Reports.
+export function summarizeReport(report) {
+  if (!report || typeof report !== 'object') return { lines:[String(report)], citations:[] }
+  const lines = []
+  const pick = (v) => { if (typeof v === 'string' && v.trim()) lines.push(v.trim()) }
+  pick(report.ai_report?.executive_summary)
+  pick(report.startup_kb_answer?.answer); pick(report.pdf_chat_answer?.answer); pick(report.paper_chat_answer?.answer)
+  pick(report.startup_validation?.summary); pick(report.startup_validation?.verdict)
+  pick(report.briefing?.research_intelligence?.summary); pick(report.summary); pick(report.executive_summary)
+  const gaps = report.unknowns || report.briefing?.research_intelligence?.unknowns || []
+  gaps.slice(0,3).forEach(g => pick(`Unknown: ${g.topic || g.question || ''}`))
+  if (!lines.length) lines.push('Agent run completed. Open Reports for the full structured output.')
+  const citations = []
+  const collect = (arr) => (arr||[]).forEach(c => citations.push({ title:c.title||c.citation_id||'Source', url:c.url||null }))
+  collect(report.citations); collect(report.source_details); collect(report.briefing?.research_intelligence?.citations)
+  return { lines: lines.slice(0,6), citations: citations.slice(0,6) }
+}

@@ -1,0 +1,10 @@
+/* Base reset + typography. Scrollbar hidden by design; scrolling still works. */
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:linear-gradient(180deg,var(--bg),var(--surface));color:var(--text);font-family:var(--font-ui);line-height:1.55;min-height:100vh}
+*::-webkit-scrollbar{display:none} *{scrollbar-width:none;-ms-overflow-style:none}
+h1,h2,h3{font-family:var(--font-serif);font-weight:560;line-height:1.12;margin:0 0 .4em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem)} h2{font-size:clamp(1.7rem,3.4vw,2.5rem)} h3{font-size:1.25rem}
+p{margin:.4em 0} a{color:var(--accent-deep);text-decoration:none} a:hover{text-decoration:underline}
+.muted{color:var(--muted)} .small{font-size:.85rem} .grad-text{background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

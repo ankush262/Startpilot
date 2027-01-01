@@ -1,0 +1,16 @@
+/* Shared components: buttons, cards, glass, forms, pills, modal, toast. */
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;cursor:pointer;border-radius:999px;padding:.72rem 1.35rem;font:inherit;font-weight:600;background:var(--gradient);color:#fff;box-shadow:0 10px 24px rgba(200,90,50,.32);transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(200,90,50,.4)} .btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px #ddd6cc} .btn-sm{padding:.45rem .95rem;font-size:.9rem}
+.card{background:var(--card);border:1px solid #ece6dc;border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow)}
+.glass{background:rgba(250,249,246,.62);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.75);border-radius:var(--radius);box-shadow:var(--shadow-lift)}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.22rem .7rem;font-size:.78rem;font-weight:600;background:var(--accent-soft);color:var(--accent-deep)}
+.pill-ok{background:#e6efe4;color:#3d6b3a} .pill-demo{background:#f3ead9;color:#7a5c1e}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--gradient);flex:none}
+.input{width:100%;padding:.78rem 1rem;border:1px solid #ddd6cc;border-radius:var(--radius-sm);font:inherit;background:#fff}
+label.field{display:block;margin:.9rem 0} label.field span{display:block;font-size:.88rem;font-weight:600;margin-bottom:.35rem}
+.error{color:#b3261e;font-size:.88rem} .grid{display:grid;gap:1rem} .grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.progress{height:5px;border-radius:99px;background:var(--surface);overflow:hidden} .progress>i{display:block;height:100%;background:var(--gradient)}
+.modal-back{position:fixed;inset:0;background:rgba(28,27,25,.42);display:grid;place-items:center;z-index:60;padding:1rem}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:70;padding:.8rem 1.2rem;border-radius:999px}
+.tag{font-size:.75rem;background:var(--surface);border-radius:999px;padding:.18rem .6rem;color:var(--muted)}
