@@ -1,0 +1,209 @@
+/* responsive.css — whole-site responsiveness, imported LAST in main.jsx so
+   these rules win over page styles without editing every file.
+   Breakpoints (max-width, desktop-first):
+     1440  large desktop — wider content, ~28px gutters
+     1024  tablet landscape / small laptop — grids 12 -> 6, KPI 4 -> 2,
+           sidebar 212px when pinned, report/research pair up
+      768  tablet portrait / large phone — single-column stack (span-4
+           cards pair), bottom nav replaces the side handle, chat rail
+           stacks above the thread
+      480  phone — everything 1 column, full-width actions, 20px cards
+      375  small phone — KPI 1 column, tighter type/padding
+      320  minimum — no horizontal overflow, compact chrome
+   Rules of the road: minmax(0,1fr) tracks, fluid media, clamp() type,
+   >=44px tap targets, tables scroll inside .md-table-wrap. */
+
+/* ---- Global guards (all widths) ---- */
+html, body { overflow-x: clip; }
+img, video, canvas { max-width: 100%; height: auto; }
+svg { max-width: 100%; }
+.main, .wrap, .bento > *, .report-grid > *, .research-grid > *,
+.grid > *, .dash-kpi-row > * { min-width: 0; }
+.card p, .card li, .card td, .md, .queue-body { overflow-wrap: break-word; }
+.md-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.md-table { min-width: 460px; } /* scrolls inside its wrap, never the page */
+
+/* Fluid containers */
+.wrap { padding-inline: clamp(1rem, 4vw, 1.75rem); }
+.main { padding-inline: clamp(1rem, 3.5vw, 2.75rem); }
+
+/* Auto-fit grids can never force overflow on narrow screens */
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.cofounder-grid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.li-grid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.topic-grid { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.cal-strip { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.research-profile-tiles { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.research-tam { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+.score-rows { min-width: min(200px, 100%); }
+.mini-composer input { min-width: 0; flex: 1 1 160px; }
+.mini-composer select { max-width: 100%; min-height: 44px; }
+.toolbar .input { max-width: min(320px, 100%); }
+.sp-input-wrapper { max-width: 100%; }
+.sp-input-wrapper .sp-input { width: min(13em, 100%); }
+
+/* Chat composer is a pill row (marketing.css reuses .composer as a grid) */
+.chat-layout .composer, .chat-empty .composer { display: flex; }
+.composer select { max-width: 38%; min-width: 0; }
+
+/* Tap targets >= 44px */
+.btn, .btn-sm, .chip, .tabs button, .member-chip, .history-item,
+.sidebar nav a, .nav-links a, .recent-chip, .task { min-height: 44px; }
+.btn, .btn-sm { justify-content: center; }
+.chip { display: inline-flex; align-items: center; }
+.bell-btn { width: 44px; height: 44px; }
+input.input, select.input, textarea.input, .sp-input { min-height: 44px; }
+.check-item { min-height: 44px; align-items: center; }
+.check-item input { width: 20px; height: 20px; flex: none; }
+.tag { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* Bottom nav: mobile only (markup in Sidebar.jsx) */
+.bottom-nav { display: none; }
+
+/* ---- 1440: large desktop ---- */
+@media (min-width: 1440px) {
+  .main { max-width: 1280px; padding-inline: 28px; }
+  .wrap { max-width: 1200px; }
+  .nav { max-width: min(1200px, calc(100% - 3.5rem)); }
+}
+
+/* ---- 1024: tablet landscape / small laptop ---- */
+@media (max-width: 1024px) {
+  h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); }
+  .sidebar { width: 212px; } /* kit sidebar width */
+  .sidebar.pinned { width: 212px; }
+  .dash-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento > .span-3, .bento > .span-4 { grid-column: span 6; }
+  .bento > .span-5, .bento > .span-6, .bento > .span-7,
+  .bento > .span-8, .bento > .span-9 { grid-column: span 12; }
+  .chat-layout { grid-template-columns: 200px minmax(0, 1fr); }
+  .topbar { flex-wrap: wrap; row-gap: .6rem; }
+  .topbar-search { min-width: min(220px, 40vw); }
+  .nav { gap: .6rem; }
+  .nav-links a { padding-inline: .65rem; }
+  .hero { padding: 4rem 1.25rem 3.4rem; }
+}
+
+/* ---- 768: tablet portrait / large phone ---- */
+@media (max-width: 768px) {
+  body { font-size: 15.5px; }
+  h1 { font-size: clamp(2.15rem, 10vw, 3rem); }
+  h2 { font-size: clamp(1.55rem, 6.5vw, 2.1rem); }
+  .section { padding: clamp(2.4rem, 8vw, 3.4rem) 0; }
+  .hero { padding: 3.2rem 1rem 2.6rem; }
+  .hero p.lead { font-size: 1.02rem; }
+  .nav { max-width: calc(100% - 1.5rem); padding-left: 1rem; }
+  .nav-links, .nav a.hide-m { display: none; }
+
+  /* Workspace chrome: bottom nav in, side handle out, drawer over all */
+  .side-handle, .side-edge { display: none; }
+  .sidebar, .sidebar.pinned {
+    position: fixed; width: min(84vw, 280px); height: auto;
+    transform: translateX(-108%); z-index: 58; overflow-y: auto;
+  }
+  .sidebar.open, .sidebar.pinned.open { transform: none; box-shadow: var(--shadow-hover); }
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 52;
+    padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom));
+    background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--glass-border);
+    box-shadow: 0 -8px 28px rgba(60, 40, 25, .10);
+  }
+  .bottom-nav a, .bottom-nav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; min-height: 52px; border: 0; background: transparent; cursor: pointer;
+    font: inherit; font-size: .72rem; font-weight: 650; color: var(--muted);
+    text-decoration: none; border-radius: 14px;
+  }
+  .bottom-nav a.active { color: var(--accent-deep); background: var(--accent-soft); }
+  .main { padding-top: 1.1rem; padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .composer-dock { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
+
+  .topbar { margin-bottom: 1.1rem; }
+  .topbar h2 { font-size: clamp(1.35rem, 6vw, 1.7rem); }
+  .topbar-search { display: none; } /* Ctrl-K search is desktop-only */
+
+  /* Grids: 12 -> 2 (span-4 pairs) -> 1 for everything wider */
+  .bento > .span-4 { grid-column: span 6; }
+  .bento > .span-3, .bento > .span-5, .bento > .span-6, .bento > .span-7,
+  .bento > .span-8, .bento > .span-9, .bento > .span-12 { grid-column: span 12; }
+  .report-grid, .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .research-brief-grid { grid-template-columns: 1fr; }
+  .research-header-side { justify-items: start; margin-left: 0; }
+  .dash-head-actions { margin-left: 0; }
+  .card { padding: 20px; }
+  .dash-bento > .dash-card, .dash-bento > article, .dash-kpi { padding: 20px; }
+
+  /* Chat: history rail stacks, thread full width */
+  .chat-layout { grid-template-columns: minmax(0, 1fr); }
+  .chat-empty { min-height: 0; padding-top: 1rem; }
+  .msg-user { max-width: 92%; }
+  .thread { max-width: 100%; }
+  .member-picker { justify-content: flex-start; }
+
+  .toolbar > *, .toolbar .sp-input-wrapper { flex: 1 1 auto; }
+  .toolbar .sp-input-wrapper .sp-input { width: 100%; }
+  .stat-strip .stat-tile { flex: 1 1 calc(50% - .6rem); min-width: 0; }
+  .ring-wrap { justify-content: center; }
+  .auth { padding: 1rem; }
+}
+
+/* ---- 480: phone, single column ---- */
+@media (max-width: 480px) {
+  .bento > * { grid-column: span 12 !important; }
+  .report-grid, .research-grid { grid-template-columns: minmax(0, 1fr); }
+  .report-grid > *, .research-grid > * { grid-column: span 1 !important; }
+  .research-swot, .roadmap { grid-template-columns: 1fr; }
+  .roadmap::before { display: none; }
+  .dash-kpi { padding: 18px; }
+  .dash-kpi-num { font-size: 1.9rem; }
+  .dash-card h3 { font-size: 1.12rem; }
+  .dash-head-actions, .hero-ctas { width: 100%; }
+  .dash-head-actions .btn, .hero-ctas .btn { flex: 1 1 100%; }
+  .hero-stats { gap: 1.2rem; }
+  .cta-panel { padding: 1.8rem 1.2rem; }
+  .auth .card { padding: 1.6rem 1.15rem; }
+  .composer { padding-left: .9rem; border-radius: 26px; }
+  .composer select { max-width: 32%; font-size: .9rem; }
+  .mini-composer select, .mini-composer input, .mini-composer .btn { flex: 1 1 100%; }
+  .composer-row label { flex: 1 1 100%; }
+  .li-actions .btn { flex: 1 1 45%; }
+  .score-row { grid-template-columns: 84px minmax(0, 1fr) 30px; }
+  .dash-ring { width: min(148px, 58vw); height: auto; aspect-ratio: 1; }
+  .dash-ring svg { width: 100%; height: auto; display: block; }
+  .score-ring { width: min(148px, 58vw); height: auto; aspect-ratio: 1; }
+  .score-ring svg { width: 100%; height: auto; display: block; }
+  .log-time { min-width: 52px; }
+  .modal-back { padding: .6rem; }
+  .modal-card { max-height: calc(100dvh - 1.2rem); overflow-y: auto; }
+  .bell-menu { width: min(320px, calc(100vw - 2rem)); }
+}
+
+/* ---- 375: small phone ---- */
+@media (max-width: 375px) {
+  .dash-kpi-row { grid-template-columns: minmax(0, 1fr); } /* kit: 1-col stack */
+  .main { padding-inline: .85rem; }
+  .card, .dash-bento > .dash-card, .dash-bento > article { padding: 16px; }
+  .dash-kpi { padding: 16px; }
+  .logo { font-size: 1.2rem; }
+  .topbar .pill { font-size: .72rem; padding-inline: .6rem; }
+  .cofounder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .activity-bars { gap: 6px; }
+}
+
+/* ---- 320: minimum width ---- */
+@media (max-width: 320px) {
+  body { font-size: 15px; }
+  .main { padding-inline: .65rem; }
+  .wrap { padding-inline: .75rem; }
+  .card, .dash-bento > .dash-card, .dash-bento > article, .dash-kpi { padding: 14px; }
+  .btn { padding-inline: 1rem; }
+  .dash-kpi-num { font-size: 1.65rem; }
+  .score-row { grid-template-columns: 72px minmax(0, 1fr) 28px; gap: 8px; }
+  .cofounder-grid { grid-template-columns: minmax(0, 1fr); }
+  .bottom-nav a, .bottom-nav button { font-size: .66rem; }
+  .hero-stat .kpi-num { font-size: 1.7rem; }
+}

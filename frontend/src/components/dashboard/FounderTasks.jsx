@@ -1,4 +1,4 @@
-// FounderTasks — prototype span5 card: this week's tasks, tick to complete.
+// FounderTasks — equal-half card (span6): this week's tasks, tick to complete.
 import { useState } from 'react'
 import { store } from '../../services/storage.js'
 const TASKS = [
@@ -12,7 +12,7 @@ export default function FounderTasks() {
   const [done, setDone] = useState(() => store.get('founderTasks', [0]))
   const toggle = (i) => { const next = done.includes(i) ? done.filter(x=>x!==i) : [...done,i]; setDone(next); store.set('founderTasks', next) }
   return (
-    <article className="card span-5 dash-card">
+    <article className="card span-6 dash-card">
       <div className="card-head"><h3>✓ This week’s founder tasks</h3>
         <span className="pill">{done.length} of {TASKS.length} done</span></div>
       <div style={{display:'grid',gap:10}}>
@@ -24,6 +24,10 @@ export default function FounderTasks() {
           </button>
         ))}
       </div>
+      {done.length === TASKS.length
+        ? <p className="muted small dash-note">All done this week — ask Meera for the next five.</p>
+        : <p className="muted small dash-note">Tick tasks as you finish them; your team reads this list before advising.</p>}
+      <a className="dash-next" href="#/app/chat?member=meera">Ask Meera to prioritise →</a>
     </article>
   )
 }

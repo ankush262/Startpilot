@@ -1,4 +1,4 @@
-// ReadinessTrend — prototype span8 card: animated line chart, 8w / 6m tabs.
+// ReadinessTrend — main chart block (~75%, span9): animated line, 8w / 6m tabs.
 import { useState } from 'react'
 const DATA = {
   '8w': { points:[49,54,52,58,63,66,69,72], labels:['W1','W2','W3','W4','W5','W6','W7','Now'],
@@ -13,7 +13,7 @@ export default function ReadinessTrend() {
   const xs=i=>pad+i*(w-pad*2)/(points.length-1), ys=v=>h-24-(v/100)*(h-56)
   const line=points.map((v,i)=>`${i?'L':'M'}${xs(i).toFixed(1)} ${ys(v).toFixed(1)}`).join(' ')
   return (
-    <article className="card span-8 dash-card">
+    <article className="card span-9 dash-card">
       <div className="card-head"><h3>📈 Readiness trend</h3>
         <div className="tabs" role="tablist" aria-label="Trend range">
           {[['8w','8 weeks'],['6m','6 months']].map(([id,label])=>(
@@ -37,7 +37,8 @@ export default function ReadinessTrend() {
           <text x={xs(i)} y={ys(v)-12} fill="#1C1B19" fontSize="12" fontWeight="800" textAnchor="middle">{v}</text>
         </g>))}
       </svg>
-      <p className="muted small" style={{marginBottom:0}}>{note}</p>
+      <p className="muted small dash-note">{note}</p>
+      <a className="dash-next" href="#/app/report">See what moves this score →</a>
     </article>
   )
 }

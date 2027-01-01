@@ -72,3 +72,44 @@
 @media(max-width:760px){.topbar-search{display:none}.ring-wrap{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.chart-line path.line{animation:none;stroke-dashoffset:0}
   .chart-line path.area{animation:none;opacity:1}.bell-btn .ping{animation:none}}
+
+/* --- Clean-up pass: kit hierarchy in Warm Editorial -----------------------
+   Title row (~28px title, small actions right), 4 equal KPI cards
+   (24px padding, small label, 36px rolling number + delta pill),
+   main chart ~75% + side panel ~25%, equal halves, watch trio,
+   consistent 20px card headers, one radius family, soft shadows. */
+.dash-head{display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.dash-head-text{flex:1 1 min(520px,100%);min-width:0}
+.dash-title{font-size:clamp(1.55rem,3.2vw,1.85rem);margin:.2rem 0 .3rem}
+.dash-pitch{margin:0;max-width:65ch}
+.dash-chips{margin:.8rem 0 0}
+.dash-head-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-left:auto;padding-top:.35rem}
+.dash-idea-form{margin-top:20px;padding:24px}
+.dash-kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(14px,2vw,24px);margin-top:24px}
+.dash-kpi{padding:24px;display:flex;flex-direction:column;gap:.55rem;min-width:0}
+.dash-kpi-top{display:flex;align-items:center;gap:.6rem;min-width:0}
+.dash-icon-tile{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent-deep);font-size:1rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.dash-kpi-label{font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.dash-kpi-num{font-family:var(--font-serif);font-size:2.25rem;line-height:1.05;margin:0;
+  display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.dash-kpi-num .pill{font-family:var(--font-ui)}
+.dash-kpi-why{color:var(--muted);font-size:.86rem;line-height:1.5;margin:0;flex:1}
+.dash-next{font-weight:700;font-size:.88rem;color:var(--accent-deep);
+  display:inline-flex;align-items:center;min-height:44px;margin-top:auto}
+.dash-bento{gap:clamp(14px,2vw,24px);margin-top:24px}
+.dash-bento>.dash-card,.dash-bento>article{padding:24px;min-width:0}
+.dash-card .card-head{margin-bottom:1rem}
+.dash-card h3{font-size:1.25rem}
+.dash-note{margin:.8rem 0 0}
+.dash-next-action{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:.75rem .9rem;font-size:.88rem;margin:.9rem 0 0}
+.dash-empty{border:1.5px dashed #D8CBB8;border-radius:var(--radius-sm);
+  padding:1rem;color:var(--muted);font-size:.9rem;text-align:center;margin:.4rem 0}
+.dash-approvals{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dash-approvals-icon{width:52px;height:52px;font-size:22px}
+.dash-approvals-text{flex:1 1 min(300px,100%);min-width:0}
+.dash-approvals-text h3{margin-bottom:4px}
+.dash-approvals-text p{margin:0}

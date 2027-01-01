@@ -14,4 +14,5 @@ import './styles/workspace.css'
 import './styles/dashboard.css'
 import './styles/marketing.css'
 import './styles/research.css'
+import './styles/responsive.css' // last: breakpoint overrides win
 createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>)

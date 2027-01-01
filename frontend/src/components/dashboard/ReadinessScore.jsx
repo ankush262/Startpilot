@@ -1,4 +1,4 @@
-// ReadinessScore — prototype span7 card: big ring + breakdown bars.
+// ReadinessScore — equal-half card (span6): big ring + breakdown bars.
 import useCountUp from '../../hooks/useCountUp.js'
 import { DEMO_RESEARCH } from '../../data/demoResearch.js'
 const BASE = DEMO_RESEARCH.breakdown
@@ -8,7 +8,7 @@ export default function ReadinessScore({ score, isDemo }) {
   const rows = BASE.map(([label, v]) => [label, isDemo ? v : Math.max(8, Math.min(98, Math.round(v * shown / DEMO_RESEARCH.score)))])
   const C = 402
   return (
-    <article className="card span-7 dash-card" ref={ref}>
+    <article className="card span-6 dash-card" ref={ref}>
       <div className="card-head"><h3>◎ Startup readiness score</h3>
         <span className="pill pill-ok">▲ +9 this week{isDemo ? ' · demo' : ''}</span></div>
       <div className="ring-wrap">

@@ -1,4 +1,5 @@
-// Sidebar — auto-hide workspace navigation.
+// Sidebar — auto-hide workspace navigation + mobile bottom nav (<=768px,
+// styled in responsive.css; "More" opens this same drawer).
 // Reveal: hover left edge / handle, tap handle, or Ctrl/Cmd+B. Pin docks it open.
 // Hides ~550ms after the pointer leaves; stays while keyboard-focused.
 import { useEffect, useRef, useState } from 'react'
@@ -52,6 +53,17 @@ export default function Sidebar({ route }) {
             Auto-hides · hover left edge or Ctrl+B to reveal.
           </p>
         </div>
+      </nav>
+      <nav className="bottom-nav" aria-label="Primary">
+        {[['dashboard','⌂','Home'],['team','✦','Team'],['chat','💬','Chat'],['library','📚','Library']].map(([id,icon,label]) => (
+          <a key={id} href={`#/app/${id}`} className={route === id ? 'active' : ''}
+            aria-current={route === id ? 'page' : undefined}>
+            <span aria-hidden>{icon}</span>{label}
+          </a>
+        ))}
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open full navigation">
+          <span aria-hidden>☰</span>More
+        </button>
       </nav>
     </>
   )

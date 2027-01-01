@@ -21,6 +21,7 @@ export default function ChatWithCofounder() {
       <div className="card-head" style={{ marginBottom: 0 }}>
         <h3>💬 Chat with one cofounder</h3>
         <span className="pill">1:1 only · no group chat</span>
+        <a className="dash-next" href="#/app/chat">Open Chat →</a>
       </div>
       <p className="muted small">Pick one specialist — you land directly in a private chat with them, your idea profile already shared.</p>
 
