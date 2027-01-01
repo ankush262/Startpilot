@@ -186,3 +186,16 @@ export function summarizeReport(report) {
   collect(report.citations); collect(report.source_details); collect(report.briefing?.research_intelligence?.citations)
   return { lines: lines.slice(0,6), citations: citations.slice(0,6) }
 }
+
+// --- Sana · Marketing & Growth (LinkedIn) ---
+export const marketingStatus = () => request(`${API_BASE}/agents/marketing/status`)
+export const generateLinkedInPost = (body) => post('/agents/marketing/generate-post', body)
+export const rewriteLinkedInPost = (body) => post('/agents/marketing/rewrite', body)
+export const marketingCalendar = (name) =>
+  request(`${API_BASE}/agents/marketing/calendar?name=${encodeURIComponent(name || 'StartPilot')}`)
+export const marketingQueue = () => request(`${API_BASE}/agents/marketing/queue`)
+export const marketingQueueAdd = (body) => post('/agents/marketing/queue', body)
+export const marketingApprove = (id) => post(`/agents/marketing/queue/${id}/approve`, {})
+export const marketingPublish = (id) => post(`/agents/marketing/queue/${id}/publish`, {})
+export const marketingDelete = (id) =>
+  request(`${API_BASE}/agents/marketing/queue/${id}`, { method: 'DELETE' })

@@ -10,4 +10,5 @@ import './styles/pages.css'
 import './styles/report.css'
 import './styles/workspace.css'
 import './styles/dashboard.css'
+import './styles/marketing.css'
 createRoot(document.getElementById('root')).render(<StrictMode><App/></StrictMode>)

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const LINKS = [
   ['dashboard', 'Dashboard'], ['team', 'Your Team'], ['chat', 'Chat'], ['library', 'Library'],
-  ['pulse', 'Startup Pulse'], ['approvals', 'Approvals'], ['report', 'Full Idea Report'], ['reports', 'Reports'], ['settings', 'Settings'],
+  ['pulse', 'Startup Pulse'], ['approvals', 'Approvals'], ['report', 'Full Idea Report'], ['reports', 'Reports'], ['marketing', 'Marketing · Sana'], ['settings', 'Settings'],
 ]
 
 export default function Sidebar({ route }) {

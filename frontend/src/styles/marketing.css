@@ -1,0 +1,27 @@
+/* marketing.css — Sana LinkedIn agent page */
+.marketing-page { display: grid; gap: 1.4rem; }
+.composer { display: grid; gap: .9rem; padding: 1.2rem; }
+.composer label { display: grid; gap: .35rem; font-size: .9rem; }
+.composer input, .composer select, .li-body {
+  padding: .65rem .8rem; border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; font: inherit; width: 100%; box-sizing: border-box; }
+.composer-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.composer-row label { flex: 1 1 160px; }
+.composer .check { display: flex; align-items: center; gap: .5rem; flex: 0 1 auto; }
+.composer .check input { width: auto; }
+.li-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+.li-card { padding: 1.1rem; display: grid; gap: .7rem; }
+.li-head { display: flex; gap: .7rem; align-items: center; }
+.li-head .pill { margin-left: auto; text-transform: capitalize; }
+.li-body { resize: vertical; line-height: 1.5; }
+.li-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.li-actions input { padding: .45rem; border-radius: 10px; border: 1px solid var(--line); }
+.cal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+.cal-day { text-align: left; padding: .9rem; display: grid; gap: .4rem; cursor: pointer; font: inherit; }
+.queue-list { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.queue-item { padding: 1rem; display: grid; gap: .5rem; }
+.queue-meta { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.queue-body { white-space: pre-wrap; margin: 0; }
+.status-published { background: #E4EFE2; }
+.status-approved { background: #FBE9D9; }
+@media (max-width: 640px) { .li-actions .btn { flex: 1 1 45%; } }

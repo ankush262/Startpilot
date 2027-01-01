@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     serpapi_key: str | None = None
     product_hunt_token: str | None = None
     linkedin_access_token: str | None = None
+    linkedin_person_urn: str | None = None  # urn:li:person:XXXX (official OAuth)
     facebook_access_token: str | None = None
     x_bearer_token: str | None = None
     youtube_api_key: str | None = None
