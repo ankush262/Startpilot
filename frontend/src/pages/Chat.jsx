@@ -3,6 +3,7 @@
 // labelled demo reply when the backend is offline. History persists per
 // member (store 'chats'); a chatDraft from elsewhere auto-sends once on mount.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Logo from '../components/Logo.jsx'
 import { DEMO_RESEARCH } from '../data/demoResearch.js'
 import { TEAM, memberById } from '../data/team.js'
 import { demoReply } from '../data/demo.js'
@@ -102,7 +103,7 @@ export default function Chat() {
   const rail = (
     <aside className="card" aria-label="Chat history" style={{ padding: '1rem' }}>
       <div className="card-head" style={{ marginBottom: '.4rem' }}>
-        <h3>Chats</h3>
+        <Logo variant="mark" className="chat-rail-logo" /><h3>Chats</h3>
         <button className="btn btn-ghost btn-sm" onClick={newChat} disabled={!messages.length}>
           + New chat
         </button>

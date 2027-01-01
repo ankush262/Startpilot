@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { probeBackend } from '../services/api.js'
 import { getSession } from '../services/auth.js'
 import { TEAM } from '../data/team.js'
+import Logo from './Logo.jsx'
 
 export default function TopBar({ title }) {
   const [backend, setBackend] = useState(null)
@@ -40,7 +41,7 @@ export default function TopBar({ title }) {
     <header className="topbar">
       <div>
         <nav className="crumb" aria-label="Breadcrumb">
-          <a href="#/">StartPilot</a><span aria-hidden>/</span><span>Workspace</span>
+          <a href="#/" aria-label="StartPilot home"><Logo variant="mark" className="topbar-logo" />StartPilot</a><span aria-hidden>/</span><span>Workspace</span>
           <span aria-hidden>/</span><b aria-current="page">{title}</b>
         </nav>
         <h2 style={{ margin: 0 }}>{title === 'Dashboard' ? 'Founder dashboard' : title}</h2>

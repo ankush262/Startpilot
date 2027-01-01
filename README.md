@@ -1,5 +1,7 @@
 # StartPilot
 
+![StartPilot logo](frontend/public/logo.png)
+
 **Your AI cofounder team — enter your idea once, get research, validation, a full report, and marketing, from seven specialist teammates.**
 
 🌐 **Live:** https://startpilotapp.vercel.app · Try **Continue with demo account** or **Skip for now** on the sign-in page — a seeded demo idea (CampusKart) with demo research is ready to test.

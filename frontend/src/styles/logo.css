@@ -1,0 +1,15 @@
+/* Logo — responsive lockup, never distorted */
+.sp-logo { width: auto; max-width: 100%; object-fit: contain; display: block; }
+a.logo { display: inline-flex; align-items: center; flex: none; }
+a.logo:hover { text-decoration: none; }
+.nav .sp-logo { height: 30px !important; }
+.sidebar .sp-logo { height: 34px !important; margin-bottom: .4rem; }
+.footer-logo { height: 36px !important; margin-bottom: .6rem; }
+.auth-logo { height: 52px !important; margin: 0 auto 1rem; }
+.onboarding-logo { height: 44px !important; margin-bottom: .8rem; }
+.chat-rail-logo { height: 34px !important; width: 34px !important; object-fit: contain; }
+.topbar-logo { height: 26px !important; display: inline-block; vertical-align: middle; margin-right: .45rem; }
+@media (max-width: 560px) {
+  .nav .sp-logo { height: 24px !important; }
+  .auth-logo { height: 42px !important; }
+}

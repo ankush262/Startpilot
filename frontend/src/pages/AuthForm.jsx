@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { signInDemo, demoLogin, guestLogin, flashToast } from '../services/auth.js'
 import Petals from '../components/Petals.jsx'
+import Logo from '../components/Logo.jsx'
 
 export default function AuthForm({ mode }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
@@ -35,7 +36,7 @@ export default function AuthForm({ mode }) {
     <div className="auth dot-grid grain">
       <Petals />
       <form className="card glass" onSubmit={submit} noValidate>
-        <h2>{mode === 'signup' ? 'Create your workspace' : 'Welcome back'}</h2>
+        <Logo className="auth-logo" /><h2>{mode === 'signup' ? 'Create your workspace' : 'Welcome back'}</h2>
         <p className="muted small">Demo session stored locally — backend auth is not connected yet.</p>
 
         {mode === 'signup' && (

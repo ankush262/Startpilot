@@ -3,6 +3,7 @@
 // Reveal: hover left edge / handle, tap handle, or Ctrl/Cmd+B. Pin docks it open.
 // Hides ~550ms after the pointer leaves; stays while keyboard-focused.
 import { useEffect, useRef, useState } from 'react'
+import Logo from './Logo.jsx'
 
 const LINKS = [
   ['dashboard', 'Dashboard'], ['team', 'Your Team'], ['research', 'Research · Aarav'], ['chat', 'Chat'], ['library', 'Library'],
@@ -36,7 +37,7 @@ export default function Sidebar({ route }) {
       <nav className={`sidebar glass ${show ? 'open' : ''} ${pinned ? 'pinned' : ''}`}
         onMouseEnter={reveal} onMouseLeave={scheduleHide}
         onFocus={reveal} onBlur={scheduleHide} aria-label="Workspace">
-        <a href="#/" className="logo">StartPilot<span className="dot">.</span></a>
+        <a href="#/" className="logo" aria-label="StartPilot home"><Logo /></a>
         <nav>
           {LINKS.map(([id, label], i) => (
             <a key={id} href={`#/app/${id}`} className={route === id ? 'active' : ''}

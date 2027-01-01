@@ -2,6 +2,7 @@
 // indicator, deeper shadow once scrolled, quiet footer.
 import { useEffect, useRef, useState } from 'react'
 import MagneticButton from '../components/MagneticButton.jsx'
+import Logo from '../components/Logo.jsx'
 
 const LINKS = [['#/app/team', 'Team'], ['#/app/pulse', 'Startup Pulse'], ['#/signin', 'Sign in']]
 
@@ -29,7 +30,7 @@ export default function PublicLayout({ children }) {
   return (
     <>
       <nav className={`nav glass ${scrolled ? 'scrolled' : ''}`} aria-label="Main">
-        <a href="#/" className="logo">StartPilot<span className="dot">.</span></a>
+        <a href="#/" className="logo" aria-label="StartPilot home"><Logo /></a>
         <div className="spacer" />
         <div className="nav-links" ref={linksRef} onMouseLeave={glideOff}>
           <span className="nav-glide" ref={glideRef} aria-hidden />
@@ -41,7 +42,7 @@ export default function PublicLayout({ children }) {
       </nav>
       {children}
       <footer className="footer wrap muted small">
-        StartPilot — India-first AI cofounder team. Guidance is information, not legal/financial advice.
+        <Logo className="footer-logo" />StartPilot — India-first AI cofounder team. Guidance is information, not legal/financial advice.
       </footer>
     </>
   )
