@@ -7,6 +7,7 @@ import TeamCard from '../components/TeamCard.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import Modal from '../components/Modal.jsx'
 import Toast from '../components/Toast.jsx'
+import TextInput from '../components/TextInput.jsx'
 import { store } from '../services/storage.js'
 
 export default function Team() {
@@ -52,7 +53,7 @@ export default function Team() {
       </div>
 
       <div className="toolbar">
-        <input className="input" placeholder="Search team…" value={q}
+        <TextInput name="team-search" placeholder="Search team…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Search team" />
         {['All', 'Ready', 'Working', 'Waiting approval'].map((s) => (
           <button key={s} className={`chip ${status === s ? 'active' : ''}`} onClick={() => setStatus(s)}>{s}</button>

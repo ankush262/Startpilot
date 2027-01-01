@@ -6,6 +6,7 @@ import PostCard from '../components/marketing/PostCard.jsx'
 import QueueList from '../components/marketing/QueueList.jsx'
 import CalendarStrip from '../components/marketing/CalendarStrip.jsx'
 import Loader from '../components/Loader.jsx'
+import TextInput from '../components/TextInput.jsx'
 import { getProfile, getDemoResearch } from '../services/profile.js'
 import { localTopics } from '../data/demoResearch.js'
 import {
@@ -150,14 +151,15 @@ export default function Marketing() {
       </section>
 
       <section className="card glass composer">
-        <label>Topic<input value={topic} onChange={(e) => setTopic(e.target.value)}
+        <label>Topic<TextInput fullWidth name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}
           placeholder="Auto-filled from your idea topics above — edit if you like" /></label>
         <div className="composer-row">
           <label>Goal<select value={goal} onChange={(e) => setGoal(e.target.value)}>
             {GOALS.map((g) => <option key={g}>{g}</option>)}</select></label>
           <label>Tone<select value={tone} onChange={(e) => setTone(e.target.value)}>
             {TONES.map((t) => <option key={t}>{t}</option>)}</select></label>
-          <label>Audience<input value={audience} onChange={(e) => setAudience(e.target.value)} /></label>
+          <label>Audience<TextInput fullWidth name="audience" value={audience} onChange={(e) => setAudience(e.target.value)}
+            placeholder="Type here..." /></label>
         </div>
         <div className="composer-row">
           <label className="check"><input type="checkbox" checked={useProfile}

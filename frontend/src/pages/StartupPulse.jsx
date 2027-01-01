@@ -6,6 +6,7 @@ import { DEMO_PULSE, DEMO_TRENDING } from '../data/demo.js'
 import { store } from '../services/storage.js'
 import { openChat } from '../components/dashboard/ChatWithCofounder.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import TextInput from '../components/TextInput.jsx'
 
 export default function StartupPulse() {
   const cats = ['All', ...new Set(DEMO_PULSE.map((p) => p.cat))]
@@ -38,7 +39,7 @@ export default function StartupPulse() {
         Updates, research and founder discussion. <span className="pill pill-demo">Demo headlines</span>
       </p>
       <div className="toolbar" style={{ marginTop: 0 }}>
-        <input className="input" placeholder="Search headlines…" value={q}
+        <TextInput name="pulse-search" placeholder="Search headlines…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Search headlines" />
         {cats.map((c) => (
           <button key={c} className={`chip ${cat === c ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</button>

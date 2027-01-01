@@ -10,6 +10,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import Modal from '../components/Modal.jsx'
 import Toast from '../components/Toast.jsx'
 import Loader from '../components/Loader.jsx'
+import TextInput from '../components/TextInput.jsx'
 
 const FILTERS = ['All', 'PPT', 'PDF', 'DOC', 'XLS', 'Generated', 'Uploaded']
 const normType = (name = '') => {
@@ -100,7 +101,7 @@ export default function Library() {
     <>
       <div className="toolbar" style={{ marginTop: 0 }}>
         <span className={`pill ${live ? 'pill-ok' : 'pill-demo'}`}>{live ? 'Live RAG library' : 'Demo library'}</span>
-        <input className="input" placeholder="Search documents…" value={q}
+        <TextInput name="library-search" placeholder="Search documents…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Search documents" />
         <input className="input" style={{ maxWidth: 200 }} value={projectId} aria-label="Project ID"
           onChange={(e) => setPid(e.target.value)} onBlur={() => { setProjectId(projectId); load(projectId) }} />

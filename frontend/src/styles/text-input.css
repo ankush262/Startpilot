@@ -1,0 +1,46 @@
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/ordinary-impala-4
+   MIT License, Copyright (c) adamgiebl (Adam Giebl)
+
+   TextInput styles, adapted for StartPilot: the original .input-wrapper
+   and .input names are scoped to .sp-input-wrapper/.sp-input because
+   StartPilot already has its own .input form style. The two-class
+   selector also wins over page-level input rules (e.g. Marketing's
+   .composer input) so the element keeps its look wherever it is used.
+   Colours, padding, radius, shadow and focus outline are unchanged from
+   the source; --full only stretches the width to the container. */
+
+.sp-input-wrapper {
+  display: inline-block;
+  max-width: 100%;
+}
+.sp-input-wrapper--full {
+  display: block;
+  width: 100%;
+}
+
+.sp-input-wrapper .sp-input {
+  background-color: #eee;
+  border: none;
+  padding: 1rem;
+  font-size: 1rem;
+  font-family: inherit;
+  width: 13em;
+  max-width: 100%;
+  border-radius: 1rem;
+  color: lightcoral;
+  box-shadow: 0 0.4rem #dfd9d9;
+  cursor: pointer;
+}
+
+.sp-input-wrapper--full .sp-input {
+  width: 100%;
+}
+
+.sp-input-wrapper .sp-input:focus {
+  outline-color: lightcoral;
+}
+
+.sp-input-wrapper .sp-input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
