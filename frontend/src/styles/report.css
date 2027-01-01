@@ -1,0 +1,138 @@
+/* Full Idea Report — bento / mosaic grid.
+   12-column grid, sections span broken rectangles (30/70, 50/50,
+   33/33/33, 40/60...) side by side in multiple rows instead of one
+   full-width stack. Spans are set per section in pages/IdeaReport.jsx
+   (SPAN map) via .span-N classes below. Tablet = 2 columns, mobile = 1. */
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.1rem;
+  margin-top: 1.2rem;
+  align-items: stretch;
+}
+.report-grid > * { min-width: 0; }
+.span-3  { grid-column: span 3; }
+.span-4  { grid-column: span 4; }
+.span-5  { grid-column: span 5; }
+.span-6  { grid-column: span 6; }
+.span-7  { grid-column: span 7; }
+.span-8  { grid-column: span 8; }
+.span-9  { grid-column: span 9; }
+.span-12 { grid-column: span 12; }
+
+/* Section card — owner gradient edge, glassy top, hover lift */
+.report-card {
+  padding: 1.35rem 1.45rem;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.report-card::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, var(--owner-a, #C85A32), var(--owner-b, #D98E4A));
+  border-radius: 4px 0 0 4px; opacity: .9;
+}
+.report-card-head {
+  display: flex; gap: .55rem; align-items: flex-start; flex-wrap: wrap;
+  margin-bottom: .35rem;
+}
+.report-card-head h3 { margin: 0; flex: 1; min-width: 140px; font-size: 1.12rem; line-height: 1.25; }
+.report-card .md { font-size: .95rem; }
+.report-card .md > :first-child { margin-top: 0; }
+.report-card .md-table { font-size: .86rem; }
+.report-card .md-table th, .report-card .md-table td { padding: .5rem .65rem; }
+
+/* Stat tiles inside cards */
+.stat-row { display: flex; gap: .7rem; flex-wrap: wrap; margin: .7rem 0 .2rem; }
+.stat-tile {
+  flex: 1 1 110px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: .7rem .85rem;
+}
+.stat-tile b { display: block; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.1; }
+.stat-tile span { color: var(--muted); font-size: .78rem; }
+
+/* Score card (30% tile beside the 70% verdict) */
+.score-card {
+  align-items: center; text-align: center; justify-content: center;
+  background: linear-gradient(160deg, #FFF9F3, var(--accent-soft));
+}
+.score-ring { position: relative; width: 148px; height: 148px; margin: .4rem auto .2rem; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .track { stroke: #F0E2D4; }
+.score-ring .bar {
+  stroke: url(#score-grad); stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s var(--ease-out);
+}
+.score-num {
+  position: absolute; inset: 0; display: grid; place-content: center;
+  font-family: var(--font-serif); font-size: 2.6rem; line-height: 1;
+}
+.score-num small { font-size: .8rem; color: var(--muted); font-family: var(--font-ui); }
+.score-label { font-weight: 700; color: var(--accent-deep); margin: .2rem 0 0; }
+
+/* Market TAM / SAM / SOM nested bars */
+.market-bars { display: grid; gap: .65rem; margin: .8rem 0 .4rem; }
+.market-bar { display: grid; grid-template-columns: 52px 1fr; gap: .7rem; align-items: center; }
+.market-bar b { font-size: .82rem; letter-spacing: .06em; }
+.market-track { height: 26px; border-radius: 8px; background: var(--surface); overflow: hidden; }
+.market-fill {
+  height: 100%; border-radius: 8px; display: flex; align-items: center;
+  padding: 0 .65rem; color: #fff; font-size: .76rem; font-weight: 650; white-space: nowrap;
+  animation: bar-grow 1s var(--ease-out) both; transform-origin: left;
+}
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.market-fill.tam { width: 100%; background: linear-gradient(90deg, #E8A56B, #D98E4A); }
+.market-fill.sam { width: 42%; background: linear-gradient(90deg, #D97B4A, #C85A32); animation-delay: .12s; }
+.market-fill.som { width: 18%; min-width: 86px; background: linear-gradient(90deg, #B04A26, #9E4526); animation-delay: .24s; }
+
+/* Roadmap 30 / 60 / 90 timeline */
+.roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .8rem 0 .3rem; position: relative; }
+.roadmap::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 17px; height: 2px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent), var(--accent-soft));
+}
+.road-step { position: relative; text-align: center; padding: 0 .3rem; }
+.road-dot {
+  width: 36px; height: 36px; margin: 0 auto .55rem; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-weight: 750; font-size: .82rem;
+  background: var(--gradient); box-shadow: var(--shadow-glow); position: relative; z-index: 1;
+}
+.road-step b { display: block; font-size: .95rem; }
+.road-step span { color: var(--muted); font-size: .83rem; }
+
+/* Next-actions checklist ticks */
+.report-checklist .md ul { list-style: none; padding-left: 0; }
+.report-checklist .md li {
+  position: relative; padding: .5rem .7rem .5rem 2.3rem; margin: .45rem 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.report-checklist .md li::before {
+  content: "✓"; position: absolute; left: .65rem; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gradient); color: #fff; font-size: .72rem; font-weight: 800;
+}
+
+/* Sources + disclaimer row */
+.report-sources ul { margin: .4rem 0; padding-left: 1.15rem; }
+.report-sources li { margin: .3rem 0; overflow-wrap: anywhere; }
+
+/* Tablet: 2 columns — wide cards full row, narrow cards pair up */
+@media (max-width: 1020px) {
+  .report-grid { grid-template-columns: repeat(2, 1fr); }
+  .span-3, .span-4, .span-5, .span-6 { grid-column: span 1; }
+  .span-7, .span-8, .span-9, .span-12 { grid-column: span 2; }
+}
+/* Mobile: single column stack, nothing squeezed */
+@media (max-width: 640px) {
+  .report-grid { grid-template-columns: 1fr; gap: .9rem; }
+  .report-grid > * { grid-column: span 1 !important; }
+  .report-card { padding: 1.15rem 1.15rem 1.15rem 1.3rem; }
+  .roadmap { grid-template-columns: 1fr; gap: 1rem; }
+  .roadmap::before { display: none; }
+}
+/* Print / PDF: keep the bento, never cut a card */
+@media print {
+  .report-grid { grid-template-columns: repeat(12, 1fr); gap: .7rem; }
+  .report-card { break-inside: avoid; box-shadow: none; }
+  .report-card:hover { transform: none; }
+}

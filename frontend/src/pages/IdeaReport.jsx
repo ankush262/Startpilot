@@ -5,12 +5,32 @@
 import { useCallback, useEffect, useState } from 'react'
 import Markdown from '../components/Markdown.jsx'
 import IdeaForm from '../components/IdeaForm.jsx'
+import ScoreCard from '../components/report/ScoreCard.jsx'
+import MarketBars from '../components/report/MarketBars.jsx'
+import RoadmapTimeline from '../components/report/RoadmapTimeline.jsx'
 import { getProfile, hasOwnProfile, profileContext } from '../services/profile.js'
 import { buildIdeaReport, reportToMarkdown } from '../services/report.js'
 import { runFullValidation, runResearch, runRagAssistant } from '../services/api.js'
 import { getProjectId } from '../services/storage.js'
 
 const STEPS = ['Meera is validating…', 'Aarav is researching market & competitors…', 'Team is synthesising your report…']
+
+// Bento layout: 12-column grid, broken rectangles side by side.
+// Row 1: score 33% + verdict 67% · Row 2: problem 50 + market 50 ·
+// Row 3: competitors 67 + validation 33 · Row 4: legal/funding/finance 33 each ·
+// Row 5: marketing 42 + roadmap 58 · Row 6: risks 50 + next actions 50.
+const SPAN = {
+  verdict: 8, problem: 6, market: 6, competitors: 8, validation: 4,
+  legal: 4, funding: 4, finance: 4, marketing: 5, roadmap: 7,
+  risks: 6, next: 6,
+}
+// Warm gradient accent per report owner (left edge of each card).
+const OWNER_GRADIENT = {
+  Meera: ['#9E4526', '#C85A32'], Aarav: ['#B04A26', '#D98E4A'],
+  Ananya: ['#8A5A2B', '#C08552'], Rohan: ['#7A5C1E', '#B98A2F'],
+  Sana: ['#C85A32', '#E07A45'], Kabir: ['#A34A28', '#CE6538'],
+  Vikram: ['#6E6A63', '#9A948A'],
+}
 
 export default function IdeaReport() {
   const [profile, setProfile] = useState(getProfile)
@@ -94,33 +114,60 @@ export default function IdeaReport() {
       )}
 
       {report && (
-        <div className="stagger" style={{ display: 'grid', gap: '1.1rem', marginTop: '1.2rem' }}>
-          {report.sections.map((s) => (
-            <article className="card report-section" key={s.id}>
-              <div style={{ display: 'flex', gap: '.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <h3 style={{ margin: 0, flex: 1 }}>{s.title}</h3>
-                <span className="tag">{s.owner}</span>
-                <span className={`pill ${s.source === 'backend' ? 'pill-ok' : s.source === 'profile' ? '' : 'pill-demo'}`}>
-                  {s.confidence}
-                </span>
-              </div>
-              <Markdown text={s.body} />
-            </article>
-          ))}
-          {report.citations.length > 0 && (
-            <article className="card report-section">
-              <h3>Sources</h3>
+        <div className="report-grid stagger">
+          <ScoreCard score={report.score} live={report.live} />
+          {report.sections.map((s) => {
+            const [a, b] = OWNER_GRADIENT[s.owner.split(' ')[0]] || OWNER_GRADIENT.Meera
+            return (
+              <article
+                className={`card report-card span-${SPAN[s.id] || 6}${s.id === 'next' ? ' report-checklist' : ''}`}
+                key={s.id}
+                style={{ '--owner-a': a, '--owner-b': b }}
+              >
+                <div className="report-card-head">
+                  <h3>{s.title}</h3>
+                  <span className="tag">{s.owner}</span>
+                  <span className={`pill ${s.source === 'backend' ? 'pill-ok' : s.source === 'profile' ? '' : 'pill-demo'}`}>
+                    {s.confidence}
+                  </span>
+                </div>
+                {s.id === 'problem' && (
+                  <div className="stat-row">
+                    <div className="stat-tile"><b>{profile.sector}</b><span>Sector</span></div>
+                    <div className="stat-tile"><b>{profile.stage}</b><span>Stage</span></div>
+                    <div className="stat-tile"><b>{profile.location}</b><span>Location</span></div>
+                  </div>
+                )}
+                {s.id === 'market' && <MarketBars customer={profile.customer} location={profile.location} />}
+                {s.id === 'roadmap' && <RoadmapTimeline />}
+                <Markdown text={s.body} />
+              </article>
+            )
+          })}
+          <article className={`card report-card report-sources span-${report.citations.length ? 8 : 12}`}>
+            <div className="report-card-head"><h3>Sources</h3></div>
+            {report.citations.length > 0 ? (
               <ul>
                 {report.citations.map((c, i) => (
                   <li key={i}>{c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.title}</a> : c.title}</li>
                 ))}
               </ul>
+            ) : (
+              <p className="muted small" style={{ margin: 0 }}>
+                No backend citations in this run — sections marked estimate/demo are assumptions
+                to verify with live sources before pitching or spending.
+              </p>
+            )}
+          </article>
+          {report.citations.length > 0 && (
+            <article className="card report-card span-4">
+              <div className="report-card-head"><h3>Read this honestly</h3></div>
+              <p className="muted small" style={{ margin: 0 }}>
+                Guidance is information, not legal/financial advice. Estimates are labelled —
+                verify before pitching or spending.
+              </p>
             </article>
           )}
-          <p className="muted small">
-            Guidance is information, not legal/financial advice. Sections marked estimate/demo are
-            assumptions to verify — not verified facts.
-          </p>
         </div>
       )}
     </div>
