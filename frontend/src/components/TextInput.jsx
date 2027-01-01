@@ -3,9 +3,9 @@
 //
 // TextInput — the Uiverse soft-shadow input as a reusable StartPilot
 // component. Used for search boxes (Team, Startup Pulse, Library) and
-// Sana's Topic/Audience fields in Marketing. Form fields that belong to
-// the Warm Editorial form system (auth, idea entry, research brief) keep
-// the existing .input style. Styles live in src/styles/text-input.css,
+// Sana's Topic/Audience fields in Marketing; the same look is applied
+// to all other form fields too (see the stylesheet). Styles live
+// in src/styles/text-input.css,
 // scoped under .sp-input-wrapper/.sp-input because the original
 // .input-wrapper/.input names collide with StartPilot's own .input class.
 // fullWidth stretches the input to its container (default is the

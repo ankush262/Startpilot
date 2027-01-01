@@ -7,7 +7,12 @@
    selector also wins over page-level input rules (e.g. Marketing's
    .composer input) so the element keeps its look wherever it is used.
    Colours, padding, radius, shadow and focus outline are unchanged from
-   the source; --full only stretches the width to the container. */
+   the source; --full only stretches the width to the container.
+   Ankush then asked for this input in all forms too, so the same look is
+   applied below to the shared .input form fields and the remaining form
+   controls (Marketing selects, post editor/schedule, dashboard
+   mini-composer). The ChatGPT-style chat composer and Ctrl-K top-bar
+   search keep their pill design. */
 
 .sp-input-wrapper {
   display: inline-block;
@@ -43,4 +48,47 @@
 .sp-input-wrapper .sp-input:disabled {
   opacity: .6;
   cursor: not-allowed;
+}
+
+/* All forms: same Uiverse look on every form field. Element+class and
+   page-scoped selectors outrank the older .input / page input rules,
+   which stay as layout fallbacks (width, flex) only. */
+input.input, textarea.input, select.input,
+.marketing-page .composer select,
+.li-card .li-body,
+.li-card .li-actions input,
+form.mini-composer input,
+form.mini-composer select {
+  background-color: #eee;
+  border: none;
+  padding: 1rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border-radius: 1rem;
+  color: lightcoral;
+  box-shadow: 0 0.4rem #dfd9d9;
+  cursor: pointer;
+}
+
+input.input::placeholder, textarea.input::placeholder,
+form.mini-composer input::placeholder {
+  color: lightcoral;
+  opacity: .75;
+}
+
+input.input:focus, textarea.input:focus, select.input:focus,
+.marketing-page .composer select:focus,
+.li-card .li-body:focus,
+.li-card .li-actions input:focus,
+form.mini-composer input:focus,
+form.mini-composer select:focus {
+  outline: 2px solid lightcoral;
+  outline-offset: 2px;
+  background-color: #eee;
+  box-shadow: 0 0.4rem #dfd9d9;
+}
+
+/* Checkboxes keep their native box, tinted to match. */
+.marketing-page .check input {
+  accent-color: lightcoral;
 }
