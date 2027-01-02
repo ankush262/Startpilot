@@ -30,6 +30,7 @@ from app.schemas.social_intelligence import (
 from app.schemas.startup_validation import (
     StartupValidationReport,
     StartupValidationRequest,
+    ValidationAgentStatus,
 )
 from app.services.intelligence_service import (
     IntelligenceService,
@@ -170,6 +171,14 @@ async def run_social_intelligence(
         execute=lambda: service.run_social_intelligence(request),
         repository=repository,
     )
+
+
+@router.get("/validation/status", response_model=ValidationAgentStatus)
+async def get_validation_agent_status() -> ValidationAgentStatus:
+    """Status of Meera (Validation & Strategy) — booleans only, no secrets."""
+    st = get_settings()
+    return ValidationAgentStatus(llm_provider_configured=any(bool(k) for k in (
+        st.openrouter_api_key, st.openai_api_key, st.gemini_api_key, st.anthropic_api_key)))
 
 
 @router.post(

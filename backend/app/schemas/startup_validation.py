@@ -25,6 +25,11 @@ class ValidationCapability(str, Enum):
     AI_FEEDBACK_RECOMMENDATIONS = "ai_feedback_recommendations"
 
 
+class ValidationFocus(str, Enum):
+    FULL = "full"; SCORE = "score"; EXPERIMENT = "experiment"
+    INTERVIEWS = "interviews"; PRICING = "pricing"
+
+
 class StartupStage(str, Enum):
     """Founder project maturity stage (FR-002 / FR-010)."""
 
@@ -63,6 +68,17 @@ class StartupValidationRequest(BaseModel):
     unfair_advantage_hypothesis: str | None = None
     pricing_hypothesis_usd: float | None = Field(default=None, gt=0)
     traction: TractionSignals = Field(default_factory=TractionSignals)
+    # Meera profile-aware fields (all optional, backward compatible)
+    idea_name: str | None = None
+    sector: str | None = None
+    built_so_far: str | None = None
+    team: str | None = None
+    funding_need: str | None = None
+    location: str | None = None
+    competitor_names: list[str] = Field(default_factory=list)
+    research_findings: list[str] = Field(default_factory=list)
+    pricing_hypothesis_inr: float | None = Field(default=None, gt=0)
+    focus: ValidationFocus = ValidationFocus.FULL
 
     capabilities: list[ValidationCapability] = Field(
         default_factory=lambda: list(ValidationCapability)
@@ -204,6 +220,24 @@ class FounderRecommendation(BaseModel):
     experiment: ValidationExperiment | None = None
 
 
+class ExperimentStep(BaseModel):
+    day_range: str; title: str; action: str; pass_gate: str; fail_gate: str
+
+
+class PricingTier(BaseModel):
+    name: str; price_label: str; includes: list[str] = Field(default_factory=list)
+    test_question: str
+
+
+class ValidationAgentStatus(BaseModel):
+    agent: str = "Meera"; role: str = "Validation & Strategy"
+    status: str = "ready"
+    capabilities: list[str] = Field(default_factory=lambda: [c.value for c in ValidationCapability])
+    focus_modes: list[str] = Field(default_factory=lambda: [f.value for f in ValidationFocus])
+    llm_provider_configured: bool = False
+    note: str = "Scores are explainable heuristics, not guarantees. Estimates are labelled."
+
+
 class StartupValidationReport(BaseModel):
     """Complete structured output from the Startup Validation agent."""
 
@@ -222,6 +256,20 @@ class StartupValidationReport(BaseModel):
     problem_solution_fit: ProblemSolutionFitAssessment | None = None
     product_market_fit_score: ProductMarketFitScore | None = None
     recommendations: list[FounderRecommendation] = Field(default_factory=list)
+    # Meera workspace sections
+    focus: str = "full"
+    decision: str | None = None  # build | pivot | kill
+    decision_reasoning: str | None = None
+    score_breakdown: list[ScoreCriterion] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    riskiest_assumption: str | None = None
+    experiment_plan: list[ExperimentStep] = Field(default_factory=list)
+    interview_script: list[str] = Field(default_factory=list)
+    landing_page_test: dict[str, str] = Field(default_factory=dict)
+    pricing_test: list[PricingTier] = Field(default_factory=list)
+    evidence_summary: list[str] = Field(default_factory=list)
+    confidence: float = 0.0
+    next_actions: list[str] = Field(default_factory=list)
 
     citations: list[SourceCitation] = Field(default_factory=list)
     evidence_items: list[EvidenceItem] = Field(default_factory=list)

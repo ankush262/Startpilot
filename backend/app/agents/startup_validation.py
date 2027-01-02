@@ -22,6 +22,8 @@ from app.schemas.startup_validation import (
     StartupValidationRequest,
     ValidationCapability,
     ValidationExperiment,
+    ExperimentStep,
+    PricingTier,
 )
 from app.tools.base import ProviderFetchResult
 
@@ -123,12 +125,76 @@ class StartupValidationAgent(
                 else None
             ),
             recommendations=recommendations,
+            **self._meera_sections(request, psf, pmf_score, idea_validation, all_cids),
             citations=ctx.citations.all(),
             evidence_items=ctx.evidence,
             conflicts=ctx.conflicts,
             unknowns=ctx.unknowns,
             metadata=ctx.build_metadata([c.value for c in request.capabilities]),
         )
+
+    def _meera_sections(self, request, psf, pmf, idea_validation, all_cids):
+        """Meera workspace: 7-part score, build/pivot/kill, 2-week test plan.
+        Deterministic from founder inputs + cited evidence; estimates labelled."""
+        tr = request.traction
+        cust = request.target_customer or "target customers"
+        name = request.idea_name or request.startup_idea[:60]
+        findings = list(request.research_findings or [])
+        if request.research_report:
+            findings += [getattr(x, "pain_point", str(x)) for x in (request.research_report.customer_pain_points or [])[:3]]
+        def clamp(v): return round(max(0.0, min(100.0, v)), 1)
+        raw = [
+            ("Problem severity", .20, clamp(30 + (25 if request.problem_statement and len(request.problem_statement)>60 else 0) + min(25, len(findings)*8) + min(20, tr.customer_interviews_count*2)), f"{len(findings)} research finding(s), {tr.customer_interviews_count} interviews", "Severity is unproven until customers describe recent costly behaviour."),
+            ("Customer clarity", .15, clamp(25 + (35 if request.target_customer else 0) + (20 if request.geography not in ("", "Global") or request.location else 0) + min(20, tr.customer_interviews_count*2)), f"Customer: {cust}", "A named segment is not a validated buyer."),
+            ("Market", .15, clamp(30 + (20 if request.sector else 0) + (25 if findings else 0) + (15 if all_cids else 0)), f"{len(all_cids)} citation(s) linked", "Market size needs cited TAM/SAM/SOM inputs (Aarav)."),
+            ("Competition", .15, clamp(35 + min(30, len(request.competitor_names)*10) + (20 if request.unfair_advantage_hypothesis else 0)), f"Competitors named: {', '.join(request.competitor_names) or 'none yet'}", "Free incumbents/workarounds must be beaten, not just listed."),
+            ("Feasibility", .15, clamp(35 + (30 if request.built_so_far else 0) + (20 if request.team else 0) + (15 if request.stage.value in ("prototype","mvp","early_revenue") else 0)), f"Built: {request.built_so_far or 'not stated'}", "Prototype existence does not prove delivery cost."),
+            ("Revenue", .10, clamp(20 + (30 if request.revenue_model_hypothesis else 0) + (25 if request.pricing_hypothesis_inr or request.pricing_hypothesis_usd else 0) + min(25, tr.paying_customers*12)), f"Model: {request.revenue_model_hypothesis or 'not stated'}", "Willingness to pay is an estimate until money moves."),
+            ("Founder fit", .10, clamp(40 + (25 if request.team else 0) + min(20, tr.customer_interviews_count*2) + (15 if request.constraints else 0)), f"Team: {request.team or 'not stated'}", "Access to first 10 customers matters more than credentials."),
+        ]
+        breakdown=[ScoreCriterion(name=n,weight=w,score=sc,weighted_contribution=round(sc*w,2),evidence_basis=b,limitation=l) for n,w,sc,b,l in raw]
+        overall = round(sum(c.weighted_contribution for c in breakdown),1)  # Meera 7-criteria score
+        # Decision: honest gates, never build on zero evidence alone
+        if overall>=58 and (tr.paying_customers>0 or tr.active_pilot_users>=5 or tr.waitlist_or_loi_count>=20):
+            decision="build"; why=f"Score {overall}/100 with real traction signals. Build the narrowest paid pilot, keep kill gates weekly."
+        elif overall>=35:
+            decision="pivot"; why=f"Score {overall}/100: problem may be real but evidence/payment is not proven. Do not build more features — run the 2-week test and pivot segment, wedge or pricing on what fails."
+        else:
+            decision="kill"; why=f"Score {overall}/100 with thin evidence. Kill this version unless interviews quickly reveal a severe, paid problem; recycle learnings into a sharper wedge."
+        riskiest = f"{cust} will pay for {name} instead of using the free/current workaround."
+        assumptions=[riskiest,
+            f"{cust} feel this problem often enough to change behaviour now.",
+            f"The wedge ({request.proposed_solution or name}) is meaningfully better than alternatives: {', '.join(request.competitor_names) or 'current workaround'}.",
+            f"Revenue model works: {request.revenue_model_hypothesis or 'not yet defined (estimate)'}.",
+            "You can reach the first 10 customers through one repeatable channel."]
+        plan=[
+            ExperimentStep(day_range="Days 1-2",title="Recruit + interview",action=f"Book 10 interviews with {cust}; ask about last time, cost, workaround — no pitching.",pass_gate=">=7/10 describe a recent, costly instance unprompted",fail_gate="<4/10 recall a recent instance -> pivot segment/problem"),
+            ExperimentStep(day_range="Days 3-5",title="Landing page test",action="Publish one-page offer with price and waitlist/pre-order button; drive 100 targeted visits.",pass_gate=">=8% email signup or >=3 paid pre-orders/deposits",fail_gate="<2% signup and 0 deposits -> pivot message/wedge"),
+            ExperimentStep(day_range="Days 6-9",title="Concierge pilot",action="Deliver the outcome manually to 5 users; charge or take a refundable deposit.",pass_gate=">=3 pay/deposit and complete the core action twice",fail_gate="0 pay after direct ask -> kill pricing/model assumption"),
+            ExperimentStep(day_range="Days 10-12",title="Pricing test",action="Show 3 price tiers to pilot + interviewees; ask which they would pay today.",pass_gate=">=30% choose a paid tier and >=2 pay",fail_gate="Everyone chooses free -> pivot buyer or bundle"),
+            ExperimentStep(day_range="Days 13-14",title="Decision review",action="Score evidence vs gates with Meera; decide build / pivot / kill in writing.",pass_gate="All gates green -> build narrow MVP",fail_gate="Any core gate red -> pivot once or kill, do not drift"),
+        ]
+        script=[f"Tell me about the last time you faced this problem ({request.problem_statement or 'the problem'}) — what happened?",
+            "What did you do then? Walk me through it step by step.",
+            "What did that cost you in money, time or stress?",
+            "What have you already tried or paid for? Why did it fall short?",
+            f"If {name} existed today, what would stop you using it this week?",
+            "Who else feels this strongly? Can you introduce me to two of them?",
+            "Would you pre-order / put a small deposit today if we deliver by [date]? Why or why not?"]
+        price = request.pricing_hypothesis_inr
+        tiers=[PricingTier(name="Free / trial",price_label="₹0",includes=["Core outcome once","Manual onboarding"],test_question="Would you use it free this week?"),
+               PricingTier(name="Starter (estimate)",price_label=f"₹{int(price):,}" if price else "₹499 (estimate)",includes=["Core outcome repeated","Priority support"],test_question="Would you pay this today? What would make it obvious?"),
+               PricingTier(name="Pro (estimate)",price_label=f"₹{int(price*2.5):,}" if price else "₹1,499 (estimate)",includes=["Everything in Starter","Done-for-you / team features"],test_question="Who would pay this, and for what extra outcome?")]
+        evidence=findings[:6] or ([f"{len(all_cids)} cited source(s) linked from Aarav/social research."] if all_cids else ["No cited evidence attached yet — run Aarav research and interviews first."])
+        conf=round(min(0.9, 0.25 + len(all_cids)*0.08 + min(0.25, tr.customer_interviews_count*0.02) + (0.15 if findings else 0)),2)
+        return dict(focus=request.focus.value, decision=decision, decision_reasoning=why,
+            score_breakdown=breakdown, assumptions=assumptions, riskiest_assumption=riskiest,
+            experiment_plan=plan, interview_script=script,
+            landing_page_test={"headline":f"{name} — {request.proposed_solution or request.startup_idea}",
+                "subheadline":f"For {cust} in {request.location or request.geography}. Join the pilot — pay only if it works.",
+                "cta":"Join pilot / pre-order", "proof_needed":"10 interviews, 100 targeted visits, deposits — not likes."},
+            pricing_test=tiers, evidence_summary=evidence, confidence=conf,
+            next_actions=[plan[0].action, plan[1].action, "Ask for money/deposit before building more features.", "Review gates on day 14: build, pivot or kill in writing."])
 
     def _ingest_upstream_evidence(
         self,

@@ -15,7 +15,7 @@ StartPilot is an India-first multi-agent AI cofounder platform for student found
 | Teammate | Role | Status |
 |---|---|---|
 | **Aarav** | Research & Intelligence | ✅ Built + tested — own workspace, focus modes, cited report |
-| **Meera** | Validation & Strategy | 🔜 Next — backend workflow exists, workspace pending |
+| **Meera** | Validation & Strategy | ✅ Done — workspace, score/verdict, 2-week experiment, tests |
 | **Kabir** | Planning & Product | ⏳ Planned |
 | **Ananya** | Legal & Trademark | ⏳ Partial — branding/trademark-mention agent exists |
 | **Rohan** | Funding & Finance | ⏳ Planned |
@@ -113,7 +113,7 @@ cd frontend && npm run build     # must pass
 
 ## Roadmap & limitations
 
-Next: **Meera → Kabir → Ananya → Rohan → Vikram**, then backend auth, persistent DB, post-scheduling cron, merge to `main`.
+Next: **Kabir → Ananya → Rohan → Vikram**, then backend auth, persistent DB, post-scheduling cron, merge to `main`.
 
 Limitations: no backend auth yet (demo session); ephemeral SQLite/RAG on Vercel; 60s function cap + cold starts; LinkedIn real posting needs official OAuth token in Vercel env; cited research needs a working search key; Approvals/Pulse are demo UI; legal/funding output is information, not professional advice.
 

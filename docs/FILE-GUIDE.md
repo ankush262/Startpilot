@@ -153,3 +153,7 @@ Every important file in the repo: what it does, what it's about, and when a huma
 | `docs/01…10-*.md` | Product/architecture/agent/API/UI/RAG/security/plan/testing docs (some stubs) | Spec changes |
 | `docs/AI_Cofounder_Document_*.md` | Full PRD + UI/UX specification source documents | Reference only |
 | `database/`, `infrastructure/` | Schema/migration/Docker/monitoring scaffold folders | Infra work |
+
+| `frontend/src/pages/Validation.jsx` | **Meera workspace** page | Validation UI |
+| `frontend/src/services/validation.js` | Meera result normalise/demo/markdown | Validation data |
+| `frontend/src/components/validation/ValidationResults.jsx` | Meera bento results | Validation cards |

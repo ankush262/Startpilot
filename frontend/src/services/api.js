@@ -80,6 +80,12 @@ export function runFullValidation(body) {
   })
 }
 
+export function runValidation(body) {
+  return post('/agents/startup-validation/run', body).then((report) =>
+    requireReport(report, 'Validation agent', ['startup_idea', 'metadata']),
+  )
+}
+
 export function runResearch(body) {
   return post('/agents/research-intelligence/run', body).then((report) =>
     requireReport(report, 'Research agent', ['startup_idea', 'metadata']),

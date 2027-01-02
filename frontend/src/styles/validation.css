@@ -1,0 +1,22 @@
+/* validation.css — Meera bento (12-col broken rectangles, mobile stack). */
+.validation-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.2rem}
+.validation-grid>.card{padding:1.3rem 1.4rem;min-width:0}
+.v-span5{grid-column:span 5}.v-span6{grid-column:span 6}.v-span7{grid-column:span 7}
+.validation-score{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.validation-score .score-ring{width:128px;height:128px;flex:none}
+.decision{margin:.2rem 0}.decision-build{color:var(--sage)}.decision-pivot{color:var(--accent)}.decision-kill{color:#b3261e}
+.v-bar-row{display:grid;grid-template-columns:150px 1fr 34px;gap:.6rem;align-items:center;margin:.55rem 0}
+.v-bar-row small{grid-column:2/4}
+.v-bar{height:10px;border-radius:99px;background:var(--surface);overflow:hidden}
+.v-bar i{display:block;height:100%;border-radius:99px;background:var(--gradient);transition:width .8s var(--ease-out)}
+.v-risk{font-size:1.05rem;font-weight:650}
+.v-timeline{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.v-timeline li{display:flex;gap:.9rem}.v-timeline p{margin:.25rem 0}
+.v-timeline .pass{color:var(--sage)}.v-timeline .fail{color:#b3261e}
+.v-check{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.55rem}
+.v-check label{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.v-check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.v-pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem}
+.v-pricing .stat-tile{display:grid;gap:.25rem}
+@media(max-width:1024px){.v-span5,.v-span7{grid-column:span 12}.v-span6{grid-column:span 6}}
+@media(max-width:768px){.v-span6{grid-column:span 12}.v-bar-row{grid-template-columns:110px 1fr 30px}}

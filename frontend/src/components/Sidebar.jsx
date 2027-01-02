@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo.jsx'
 
 const LINKS = [
-  ['dashboard', 'Dashboard'], ['team', 'Your Team'], ['research', 'Research · Aarav'], ['chat', 'Chat'], ['library', 'Library'],
+  ['dashboard', 'Dashboard'], ['team', 'Your Team'], ['research', 'Research · Aarav'], ['validation', 'Validation · Meera'], ['chat', 'Chat'], ['library', 'Library'],
   ['pulse', 'Startup Pulse'], ['approvals', 'Approvals'], ['report', 'Full Idea Report'], ['reports', 'Reports'], ['marketing', 'Marketing · Sana'], ['settings', 'Settings'],
 ]
 
