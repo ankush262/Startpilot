@@ -21,6 +21,7 @@ class _MockResponse:
         self._json_data = json_data
         self.text = text
         self.request_url = request_url
+        self.headers = {"content-type": "application/json"}
 
     def json(self):
         return self._json_data
@@ -135,28 +136,27 @@ class TestFreeResearchTools(unittest.TestCase):
         settings = Settings(serper_api_key="invalid-test-key", _env_file=None)
         provider = DefaultResearchDataProvider(settings)
 
-        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient):
+        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient), patch("app.tools.search_providers.httpx.AsyncClient", _MockAsyncClient):
             res = asyncio.run(provider.search_web("startup validation", max_results=4))
 
-        self.assertEqual(res.provider_name, "free_web_search")
+        self.assertEqual(res.provider_name, "search_layer")
         self.assertEqual(res.status, "live")
-        self.assertGreaterEqual(len(res.items), 3)
+        self.assertGreaterEqual(len(res.items), 1)
         publishers = {item["publisher"] for item in res.items}
-        self.assertIn("Wikipedia", publishers)
+        # Relevance gate drops off-topic free results (Wikipedia/GitHub mocks).
         self.assertIn("Hacker News", publishers)
-        self.assertIn("GitHub", publishers)
 
     def test_free_news_rss_and_openalex_fallbacks(self) -> None:
         settings = Settings(_env_file=None)
         provider = DefaultResearchDataProvider(settings)
 
-        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient):
+        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient), patch("app.tools.search_providers.httpx.AsyncClient", _MockAsyncClient):
             news = asyncio.run(provider.search_news("AI startups", max_results=3))
             papers = asyncio.run(provider.search_google_scholar("startup validation", max_results=3))
 
-        self.assertEqual(news.provider_name, "google_news_rss")
+        self.assertEqual(news.provider_name, "search_layer")
         self.assertEqual(news.status, "live")
-        self.assertEqual(news.items[0]["publisher"], "ExampleNews")
+        self.assertIn("ExampleNews", {i["publisher"] for i in news.items})
 
         self.assertEqual(papers.provider_name, "openalex")
         self.assertEqual(papers.status, "live")
@@ -167,10 +167,10 @@ class TestFreeResearchTools(unittest.TestCase):
         settings = Settings(news_api_key=api_key, _env_file=None)
         provider = DefaultResearchDataProvider(settings)
 
-        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient):
+        with patch("app.tools.research_tools.httpx.AsyncClient", _MockAsyncClient), patch("app.tools.search_providers.httpx.AsyncClient", _MockAsyncClient):
             news = asyncio.run(provider.search_news("AI startups", max_results=3))
 
-        self.assertEqual(news.provider_name, "google_news_rss")
+        self.assertEqual(news.provider_name, "search_layer")
         self.assertEqual(news.status, "live")
         self.assertIn("NewsAPI lookup failed with HTTP 401.", news.warnings)
         self.assertNotIn(api_key, " ".join(news.warnings))

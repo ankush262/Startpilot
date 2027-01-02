@@ -34,7 +34,7 @@ export default function SocialFeed({ compact=false }) {
     {data&&!data.items.length&&<p className="muted">No live results returned. {(data.unknowns||[]).join(' ')}</p>}
     <div className="bento stagger" style={{marginTop:'.8rem'}}>
       {items.slice(0,compact?6:18).map((i,idx)=><article className="card span-4 doc-card" key={i.url||idx}>
-        <div><span className="pill">{i.source_type}</span> <span className="pill">{i.sentiment}</span></div>
+        <div><span className="pill">{i.source_type}</span> <span className="pill">{i.sentiment}</span>{i.provider&&<span className="pill">{i.provider.replaceAll('_',' ')}</span>}</div>
         <h3 style={{margin:0}}>{i.url?<a href={i.url} target="_blank" rel="noreferrer">{i.title} ↗</a>:i.title}</h3>
         <p className="muted small">{i.publisher||''}{i.published_at?` · ${String(i.published_at).slice(0,10)}`:''}</p>
         <p className="small">{(i.snippet||'').slice(0,220)}</p>

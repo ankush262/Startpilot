@@ -88,9 +88,11 @@ npm run build                                          # production build
 
 Values live in **Vercel → `startpilot` → Settings → Environment Variables** or local `.env` (never committed).
 
-`DEFAULT_AI_PROVIDER` · `GEMINI_API_KEY/MODEL` · `OPENAI_API_KEY/MODEL` · `ANTHROPIC_API_KEY/MODEL` · `OPENROUTER_API_KEY/MODEL/BASE_URL` · `SERPER_API_KEY` · `TAVILY_API_KEY` · `LINKEDIN_ACCESS_TOKEN` · `LINKEDIN_PERSON_URN` · `FRONTEND_URL` · `VITE_API_BASE_URL` · `SECRET_KEY` · `DATABASE_URL`
+`DEFAULT_AI_PROVIDER` · `GEMINI_API_KEY/MODEL` · `OPENAI_API_KEY/MODEL` · `ANTHROPIC_API_KEY/MODEL` · `OPENROUTER_API_KEY/MODEL/BASE_URL` · `SERPER_API_KEY` · `TAVILY_API_KEY` · `BRAVE_SEARCH_API_KEY` · `GOOGLE_SEARCH_API_KEY` · `GOOGLE_SEARCH_CX` · `LINKEDIN_ACCESS_TOKEN` · `LINKEDIN_PERSON_URN` · `FRONTEND_URL` · `VITE_API_BASE_URL` · `SECRET_KEY` · `DATABASE_URL`
 
 > 🔐 **Keys only in Vercel env (or local `.env`). Never paste keys in chat, never commit them.** A pasted key is exposed — rotate it. All keys optional; fallbacks label missing evidence.
+
+**Search needs no key:** Social Intelligence and Aarav research use a search provider layer (`backend/app/tools/search_providers.py`) — keyed Serper/Tavily/Brave/Google Programmable Search first when configured, always augmented by free Google News RSS (India locale), Bing RSS, DuckDuckGo, Reddit and Hacker News. A dead key (e.g. Serper 403) no longer empties results; providers tried/failed are reported in warnings/unknowns.
 
 ## API endpoints (prefix `/api/v1`)
 

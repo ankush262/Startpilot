@@ -419,7 +419,8 @@ class ResearchAgentStatus(BaseModel):
         "built only from supplied assumptions — figures are never invented."
     )
     note: str = (
-        "Aarav runs deterministically over search providers (keyed Tavily/"
-        "Serper/NewsAPI/IEEE/SerpAPI when configured, free no-key fallbacks "
-        "otherwise); an LLM key is not required for research runs."
+        "Aarav runs over the search provider layer: keyed Serper/Tavily/"
+        "Brave/Google Programmable Search when configured, always augmented "
+        "by free Google News RSS, Bing RSS, DuckDuckGo, Reddit and Hacker "
+        "News — no search key required."
     )

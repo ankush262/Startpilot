@@ -9,6 +9,7 @@ import httpx
 
 from app.core.config import Settings
 from app.tools.base import ProviderFetchResult
+from app.tools.search_providers import SearchProviderLayer
 
 _TAG_RE = re.compile(r"<[^>]+>")
 
@@ -29,313 +30,72 @@ class ResearchDataProvider(Protocol):
     async def search_news(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
 
 
+
 class DefaultResearchDataProvider:
-    """Default async provider supporting keyed APIs plus free no-key fallbacks."""
+    """Research provider backed by the shared search provider layer.
+
+    Web/news search runs keyed providers (Serper/Tavily/Brave/Google
+    Programmable Search) when configured and always augments with free
+    Google News RSS, Bing RSS, DuckDuckGo, Reddit and Hacker News, so a
+    dead key never empties Aarav's citations.
+    """
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
+        self._search = SearchProviderLayer(settings)
 
     def _headers(self) -> dict[str, str]:
         return {"User-Agent": self._settings.user_agent}
 
-    async def search_web(self, query: str, max_results: int = 5) -> ProviderFetchResult:
-        """Query Tavily or Serper when configured, falling back to free web APIs."""
-        warnings: list[str] = []
+    def search_provider_status(self) -> dict:
+        return self._search.provider_status()
 
-        if self._settings.tavily_api_key:
+    async def search_web(self, query: str, max_results: int = 5) -> ProviderFetchResult:
+        return await self._search.search(query, max_results)
+
+    async def search_news(self, query: str, max_results: int = 5) -> ProviderFetchResult:
+        """NewsAPI when configured, augmented by free Google/Bing News RSS."""
+        warnings: list[str] = []
+        items: list[dict] = []
+        if self._settings.news_api_key:
             try:
                 async with httpx.AsyncClient(
                     timeout=self._settings.http_timeout_seconds,
                     headers=self._headers(),
                 ) as client:
-                    resp = await client.post(
-                        "https://api.tavily.com/search",
-                        json={
-                            "api_key": self._settings.tavily_api_key,
-                            "query": query,
-                            "max_results": max_results,
-                            "include_answer": False,
-                        },
+                    resp = await client.get(
+                        "https://newsapi.org/v2/everything",
+                        params={"q": query, "pageSize": max_results,
+                                "sortBy": "publishedAt", "language": "en",
+                                "apiKey": self._settings.news_api_key},
                     )
                     resp.raise_for_status()
                     data = resp.json()
                 items = [
                     {
-                        "title": r.get("title", ""),
-                        "url": r.get("url"),
-                        "snippet": r.get("content", ""),
-                        "publisher": r.get("url", "").split("/")[2]
-                        if r.get("url") and "://" in r.get("url", "")
-                        else None,
-                        "published_at": r.get("published_date"),
+                        "title": a.get("title", ""),
+                        "publisher": a.get("source", {}).get("name"),
+                        "published_at": a.get("publishedAt"),
+                        "snippet": a.get("description") or a.get("content") or "",
+                        "content": a.get("description") or a.get("content") or "",
+                        "url": a.get("url"),
+                        "provider": "news_api",
+                        "source_type": "news",
                     }
-                    for r in data.get("results", [])[:max_results]
+                    for a in data.get("articles", [])[:max_results]
                 ]
-                if items:
-                    return ProviderFetchResult(provider_name="tavily", status="live", items=items)
+            except httpx.HTTPStatusError as exc:
+                warnings.append(f"NewsAPI lookup failed with HTTP {exc.response.status_code}.")
             except Exception as exc:
-                warnings.append(f"Tavily search failed: {exc}")
-
-        if self._settings.serper_api_key:
-            try:
-                async with httpx.AsyncClient(
-                    timeout=self._settings.http_timeout_seconds,
-                    headers={
-                        **self._headers(),
-                        "X-API-KEY": self._settings.serper_api_key,
-                    },
-                ) as client:
-                    resp = await client.post(
-                        "https://google.serper.dev/search",
-                        json={"q": query, "num": max_results},
-                    )
-                    resp.raise_for_status()
-                    data = resp.json()
-                items = [
-                    {
-                        "title": r.get("title", ""),
-                        "url": r.get("link"),
-                        "snippet": r.get("snippet", ""),
-                        "publisher": r.get("source"),
-                        "published_at": r.get("date"),
-                    }
-                    for r in data.get("organic", [])[:max_results]
-                ]
-                if items:
-                    return ProviderFetchResult(
-                        provider_name="serper",
-                        status="live",
-                        items=items,
-                        warnings=warnings,
-                    )
-            except Exception as exc:
-                warnings.append(f"Serper search failed: {exc}")
-
-        return await self._search_free_web(query, max_results, prior_warnings=warnings)
-
-    async def search_arxiv(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
-    async def search_ieee(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
-    async def search_google_scholar(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
-    async def search_news(self, query: str, max_results: int = 5) -> ProviderFetchResult: ...
-
-
-class DefaultResearchDataProvider:
-    """Default async provider supporting keyed APIs plus free no-key fallbacks."""
-
-    def __init__(self, settings: Settings) -> None:
-        self._settings = settings
-
-    def _headers(self) -> dict[str, str]:
-        return {"User-Agent": self._settings.user_agent}
-
-    async def search_web(self, query: str, max_results: int = 5) -> ProviderFetchResult:
-        """Query Tavily or Serper when configured, falling back to free web APIs."""
-        warnings: list[str] = []
-
-        if self._settings.tavily_api_key:
-            try:
-                async with httpx.AsyncClient(
-                    timeout=self._settings.http_timeout_seconds,
-                    headers=self._headers(),
-                ) as client:
-                    resp = await client.post(
-                        "https://api.tavily.com/search",
-                        json={
-                            "api_key": self._settings.tavily_api_key,
-                            "query": query,
-                            "max_results": max_results,
-                            "include_answer": False,
-                        },
-                    )
-                    resp.raise_for_status()
-                    data = resp.json()
-                items = [
-                    {
-                        "title": r.get("title", ""),
-                        "url": r.get("url"),
-                        "snippet": r.get("content", ""),
-                        "publisher": r.get("url", "").split("/")[2]
-                        if r.get("url") and "://" in r.get("url", "")
-                        else None,
-                        "published_at": r.get("published_date"),
-                    }
-                    for r in data.get("results", [])[:max_results]
-                ]
-                if items:
-                    return ProviderFetchResult(provider_name="tavily", status="live", items=items)
-            except Exception as exc:
-                warnings.append(f"Tavily search failed: {exc}")
-
-        if self._settings.serper_api_key:
-            try:
-                async with httpx.AsyncClient(
-                    timeout=self._settings.http_timeout_seconds,
-                    headers={
-                        **self._headers(),
-                        "X-API-KEY": self._settings.serper_api_key,
-                    },
-                ) as client:
-                    resp = await client.post(
-                        "https://google.serper.dev/search",
-                        json={"q": query, "num": max_results},
-                    )
-                    resp.raise_for_status()
-                    data = resp.json()
-                items = [
-                    {
-                        "title": r.get("title", ""),
-                        "url": r.get("link"),
-                        "snippet": r.get("snippet", ""),
-                        "publisher": r.get("source"),
-                        "published_at": r.get("date"),
-                    }
-                    for r in data.get("organic", [])[:max_results]
-                ]
-                if items:
-                    return ProviderFetchResult(
-                        provider_name="serper",
-                        status="live",
-                        items=items,
-                        warnings=warnings,
-                    )
-            except Exception as exc:
-                warnings.append(f"Serper search failed: {exc}")
-
-        return await self._search_free_web(query, max_results, prior_warnings=warnings)
-
-    async def _search_free_web(
-        self,
-        query: str,
-        max_results: int,
-        *,
-        prior_warnings: list[str] | None = None,
-    ) -> ProviderFetchResult:
-        """Free no-key web discovery via Wikipedia, GitHub, Hacker News, and DuckDuckGo APIs."""
-        warnings = list(prior_warnings or [])
-        items: list[dict[str, Any]] = []
-        # Free public APIs return nothing for very long research queries;
-        # search with a shortened keyword query instead.
-        short_query = " ".join(query.split()[:8])
-
-        async with httpx.AsyncClient(
-            timeout=self._settings.http_timeout_seconds,
-            headers=self._headers(),
-        ) as client:
-            # 1. Wikipedia Open Search API
-            try:
-                wiki_resp = await client.get(
-                    "https://en.wikipedia.org/w/api.php",
-                    params={
-                        "action": "query",
-                        "list": "search",
-                        "srsearch": query,
-                        "srlimit": max(2, max_results // 2),
-                        "format": "json",
-                        "utf8": 1,
-                    },
-                )
-                if wiki_resp.status_code == 200:
-                    for hit in wiki_resp.json().get("query", {}).get("search", []):
-                        title = hit.get("title", "")
-                        slug = quote_plus(title.replace(" ", "_"))
-                        items.append(
-                            {
-                                "title": title,
-                                "url": f"https://en.wikipedia.org/wiki/{slug}",
-                                "snippet": _strip_html(hit.get("snippet")),
-                                "publisher": "Wikipedia",
-                                "published_at": hit.get("timestamp"),
-                            }
-                        )
-            except Exception as exc:
-                warnings.append(f"Wikipedia search failed: {exc}")
-
-            # 2. Hacker News Algolia Search API (startup/product/tech signals)
-            if len(items) < max_results:
-                try:
-                    hn_resp = await client.get(
-                        "https://hn.algolia.com/api/v1/search",
-                        params={"query": query, "hitsPerPage": max_results - len(items)},
-                    )
-                    if hn_resp.status_code == 200:
-                        for hit in hn_resp.json().get("hits", []):
-                            title = hit.get("title") or hit.get("story_title")
-                            if not title:
-                                continue
-                            object_id = str(hit.get("objectID", ""))
-                            items.append(
-                                {
-                                    "title": title,
-                                    "url": hit.get("url")
-                                    or f"https://news.ycombinator.com/item?id={object_id}",
-                                    "snippet": _strip_html(
-                                        hit.get("story_text") or hit.get("comment_text") or title
-                                    )[:300],
-                                    "publisher": "Hacker News",
-                                    "published_at": hit.get("created_at"),
-                                }
-                            )
-                except Exception as exc:
-                    warnings.append(f"Hacker News free web search failed: {exc}")
-
-            # 3. GitHub Public Repositories API (open-source alternatives & tech trends)
-            if len(items) < max_results:
-                try:
-                    gh_resp = await client.get(
-                        "https://api.github.com/search/repositories",
-                        headers={
-                            **self._headers(),
-                            "Accept": "application/vnd.github+json",
-                        },
-                        params={"q": query, "per_page": max_results - len(items)},
-                    )
-                    if gh_resp.status_code == 200:
-                        for repo in gh_resp.json().get("items", []):
-                            items.append(
-                                {
-                                    "title": repo.get("full_name") or repo.get("name", ""),
-                                    "url": repo.get("html_url"),
-                                    "snippet": repo.get("description")
-                                    or f"GitHub repository ({repo.get('stargazers_count', 0)} stars)",
-                                    "publisher": "GitHub",
-                                    "published_at": repo.get("updated_at"),
-                                }
-                            )
-                except Exception as exc:
-                    warnings.append(f"GitHub search failed: {exc}")
-
-            # 4. DuckDuckGo Instant Answer JSON API (optional enrichment when 200 JSON)
-            if len(items) < max_results:
-                try:
-                    ddg_resp = await client.get(
-                        "https://api.duckduckgo.com/",
-                        params={
-                            "q": query,
-                            "format": "json",
-                            "no_html": 1,
-                            "skip_disambig": 1,
-                        },
-                    )
-                    if ddg_resp.status_code == 200 and ddg_resp.text.strip().startswith("{"):
-                        ddg = ddg_resp.json()
-                        if ddg.get("AbstractText") and ddg.get("AbstractURL"):
-                            items.append(
-                                {
-                                    "title": ddg.get("Heading") or query,
-                                    "url": ddg.get("AbstractURL"),
-                                    "snippet": ddg.get("AbstractText"),
-                                    "publisher": ddg.get("AbstractSource") or "DuckDuckGo",
-                                    "published_at": None,
-                                }
-                            )
-                except Exception as exc:
-                    warnings.append(f"DuckDuckGo Instant Answer lookup failed: {exc}")
-
-        status = "live" if items else "error"
+                warnings.append(f"NewsAPI lookup failed ({type(exc).__name__}).")
+        free = await self._search.search_news(query, max_results)
+        warnings.extend(free.warnings)
+        from app.tools.search_providers import dedupe_items
+        merged = dedupe_items([*items, *free.items])[:max_results]
         return ProviderFetchResult(
-            provider_name="free_web_search",
-            status=status,
-            items=items[:max_results],
+            provider_name="search_layer",
+            status="live" if merged else "error",
+            items=merged,
             warnings=warnings,
         )
 
@@ -512,90 +272,3 @@ class DefaultResearchDataProvider:
                 warnings=[f"OpenAlex scholarly lookup failed: {exc}"],
             )
 
-    async def search_news(self, query: str, max_results: int = 5) -> ProviderFetchResult:
-        """Query NewsAPI when configured, or fall back to free Google News RSS."""
-        warnings: list[str] = []
-        if self._settings.news_api_key:
-            try:
-                async with httpx.AsyncClient(
-                    timeout=self._settings.http_timeout_seconds,
-                    headers=self._headers(),
-                ) as client:
-                    resp = await client.get(
-                        "https://newsapi.org/v2/everything",
-                        params={
-                            "q": query,
-                            "pageSize": max_results,
-                            "sortBy": "publishedAt",
-                            "language": "en",
-                            "apiKey": self._settings.news_api_key,
-                        },
-                    )
-                    resp.raise_for_status()
-                    data = resp.json()
-                items = [
-                    {
-                        "title": a.get("title", ""),
-                        "publisher": a.get("source", {}).get("name"),
-                        "published_at": a.get("publishedAt"),
-                        "content": a.get("description") or a.get("content") or "",
-                        "url": a.get("url"),
-                    }
-                    for a in data.get("articles", [])[:max_results]
-                ]
-                return ProviderFetchResult(
-                    provider_name="news_api", status="live", items=items
-                )
-            except httpx.HTTPStatusError as exc:
-                warnings.append(
-                    f"NewsAPI lookup failed with HTTP {exc.response.status_code}."
-                )
-            except Exception as exc:
-                warnings.append(f"NewsAPI lookup failed ({type(exc).__name__}).")
-
-        # Free no-key fallback: Google News RSS
-        encoded = quote_plus(query)
-        rss_url = f"https://news.google.com/rss/search?q={encoded}&hl=en-US&gl=US&ceid=US:en"
-        try:
-            async with httpx.AsyncClient(
-                timeout=self._settings.http_timeout_seconds,
-                headers=self._headers(),
-            ) as client:
-                resp = await client.get(rss_url)
-                resp.raise_for_status()
-            root = ET.fromstring(resp.text)
-            items: list[dict[str, Any]] = []
-            for entry in root.findall("./channel/item")[:max_results]:
-                raw_pub = entry.findtext("pubDate")
-                iso_pub: str | None = None
-                if raw_pub:
-                    try:
-                        iso_pub = parsedate_to_datetime(raw_pub).isoformat()
-                    except (TypeError, ValueError):
-                        iso_pub = None
-                source_el = entry.find("source")
-                items.append(
-                    {
-                        "title": (entry.findtext("title") or "").strip(),
-                        "publisher": source_el.text.strip()
-                        if source_el is not None and source_el.text
-                        else "Google News",
-                        "published_at": iso_pub,
-                        "content": _strip_html(entry.findtext("description"))
-                        or (entry.findtext("title") or "").strip(),
-                        "url": entry.findtext("link"),
-                    }
-                )
-            return ProviderFetchResult(
-                provider_name="google_news_rss",
-                status="live",
-                items=items,
-                warnings=warnings,
-            )
-        except Exception as exc:
-            warnings.append(f"Google News RSS lookup failed: {exc}")
-            return ProviderFetchResult(
-                provider_name="google_news_rss",
-                status="error",
-                warnings=warnings,
-            )

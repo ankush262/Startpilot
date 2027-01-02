@@ -115,10 +115,11 @@ async def get_research_agent_status() -> ResearchAgentStatus:
     modes, and provider configuration as booleans only — never secret values.
     """
     settings = get_settings()
+    from app.tools.search_providers import SearchProviderLayer
+    layer_status = SearchProviderLayer(settings).provider_status()
     providers = {
-        "tavily": bool(settings.tavily_api_key),
-        "serper": bool(settings.serper_api_key),
-        "news_api": bool(settings.news_api_key),
+        **layer_status["keyed"],
+        **layer_status["free"],
         "ieee": bool(settings.ieee_api_key),
         "serpapi": bool(settings.serpapi_key),
     }
@@ -132,7 +133,7 @@ async def get_research_agent_status() -> ResearchAgentStatus:
                 settings.anthropic_api_key,
             )
         ),
-        search_provider_configured=providers["tavily"] or providers["serper"],
+        search_provider_configured=True,  # free providers always available
         providers=providers,
     )
 

@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # Optional external intelligence provider keys
     tavily_api_key: str | None = None
     serper_api_key: str | None = None
+    brave_search_api_key: str | None = None  # BRAVE_SEARCH_API_KEY
+    google_search_api_key: str | None = None  # GOOGLE_SEARCH_API_KEY (Programmable Search)
+    google_search_cx: str | None = None  # GOOGLE_SEARCH_CX (search engine id)
     news_api_key: str | None = None
     ieee_api_key: str | None = None
     serpapi_key: str | None = None
