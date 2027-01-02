@@ -7,11 +7,28 @@
     "api/index.py": {
       "maxDuration": 60,
       "includeFiles": "backend/app/**"
+    },
+    "api/asset.py": {
+      "maxDuration": 10,
+      "includeFiles": "assets-parts/**"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/health", "destination": "/api/index.py" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/assets/(.*).js",
+      "destination": "/api/asset.py"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
