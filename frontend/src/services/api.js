@@ -86,6 +86,12 @@ export function runValidation(body) {
   )
 }
 
+export function runPlanning(body) {
+  return post('/agents/planning/run', body).then((report) =>
+    requireReport(report, 'Planning agent', ['idea_name', 'mvp_scope', 'roadmap']),
+  )
+}
+
 export function runResearch(body) {
   return post('/agents/research-intelligence/run', body).then((report) =>
     requireReport(report, 'Research agent', ['startup_idea', 'metadata']),

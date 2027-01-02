@@ -81,7 +81,7 @@ Chronological record of how StartPilot was built, decisions made, and the teamma
 | 1 | Aarav — Research & Intelligence | ✅ Done, tested | Workspace, focus modes, cited report |
 | 2 | Sana — Marketing & Growth | ✅ Done, tested | LinkedIn agent, queue, auto topics (built before Aarav on founder request) |
 | 3 | Meera — Validation & Strategy | ✅ Done | Workspace, 7-criteria score, build/pivot/kill, experiment/interview/pricing tests |
-| 4 | Kabir — Planning & Product | ⏳ Planned | Roadmap/product planning |
+| 4 | Kabir — Planning & Product | ✅ Built & tested | MVP scope (must/should/could/won't), feature priorities, 30/60/90 roadmap, sprint board, architecture/entities/APIs, metrics; workspace at `#/app/planning` |
 | 5 | Ananya — Legal & Trademark | ⏳ Partial | Branding/trademark-mention agent exists; legal workspace pending |
 | 6 | Rohan — Funding & Finance | ⏳ Planned | Schemes, funding, finance estimates |
 | 7 | Vikram — Operations & Reporting | ⏳ Planned | Tasks, reports, monitoring |
@@ -94,3 +94,5 @@ Chronological record of how StartPilot was built, decisions made, and the teamma
 - Scheduled-post cron for exact publish timing.
 - Merge `startpilot-frontend` → `main` after review.
 - Startup direction decision (academic build vs renamed paid test vs pivot) remains open.
+
+- Kabir built next (one teammate at a time): backend planning agent + status/run endpoints, Planning workspace with demo CampusKart plan, backend suite green, deployed live. Next: Ananya — Legal & Trademark, only when founder says so.

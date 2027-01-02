@@ -1,0 +1,18 @@
+/* planning.css — Kabir bento (12-col broken rectangles, mobile stack). */
+.planning-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.2rem}
+.planning-grid>.card{padding:1.3rem 1.4rem;min-width:0}
+.p-span5{grid-column:span 5}.p-span6{grid-column:span 6}.p-span7{grid-column:span 7}.p-span12{grid-column:span 12}
+.p-vision{font-size:1.08rem;font-weight:600;line-height:1.55}
+.p-scope{display:grid;grid-template-columns:74px 1fr;gap:.7rem;align-items:start;margin:.7rem 0}
+.p-pri-must{background:var(--accent);color:#fff}.p-pri-wont{opacity:.55}
+.p-table-wrap{overflow-x:auto}.p-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.p-table th,.p-table td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--border,#e7e1d8);vertical-align:top}
+.p-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.p-phase{background:var(--surface);border-radius:16px;padding:1rem}
+.p-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+.p-col{background:var(--surface);border-radius:14px;padding:.8rem}
+.p-task{background:#fff;border-radius:10px;padding:.6rem .7rem;margin:.5rem 0;display:grid;gap:.15rem;box-shadow:0 2px 8px rgba(28,27,25,.06)}
+.p-metric{padding:.55rem 0;border-bottom:1px solid var(--border,#e7e1d8)}
+.p-metric .pill{margin-left:.5rem}
+@media(max-width:1024px){.p-span5,.p-span7{grid-column:span 12}.p-span6{grid-column:span 6}.p-roadmap{grid-template-columns:1fr}}
+@media(max-width:768px){.p-span6{grid-column:span 12}.p-board{grid-template-columns:1fr}.p-scope{grid-template-columns:64px 1fr}}
