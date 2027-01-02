@@ -5,6 +5,9 @@
 import { useEffect, useRef, useState } from 'react'
 import ResearchBrief from '../components/research/ResearchBrief.jsx'
 import ResearchResults from '../components/research/ResearchResults.jsx'
+import Feedback from '../components/Feedback.jsx'
+import Provenance from '../components/Provenance.jsx'
+import SocialFeed from '../components/SocialFeed.jsx'
 import StatusPill from '../components/StatusPill.jsx'
 import Toast from '../components/Toast.jsx'
 import { memberById } from '../data/team.js'
@@ -133,6 +136,7 @@ export default function Research() {
       />
 
       <ResearchResults result={result} onDownload={download} />
+      <Provenance data={result}/><Feedback teammate="Aarav"/><SocialFeed compact />
       <Toast message={toast} />
     </div>
   )

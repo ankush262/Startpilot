@@ -2,6 +2,8 @@
 // auto-filled, Aarav findings attached, live backend run, bento verdict.
 // Demo CampusKart validation shows first (labelled); live run replaces it.
 import { useEffect, useRef, useState } from 'react'
+import Feedback from '../components/Feedback.jsx'
+import Provenance from '../components/Provenance.jsx'
 import ValidationResults from '../components/validation/ValidationResults.jsx'
 import StatusPill from '../components/StatusPill.jsx'
 import Toast from '../components/Toast.jsx'
@@ -19,6 +21,8 @@ const stageMap = (s) => /revenue/i.test(s) ? 'early_revenue' : /pilot|mvp/i.test
 export default function Validation() {
   const [profile] = useState(getProfile)
   const [focus, setFocus] = useState('full')
+  const [traction,setTraction]=useState(()=>store.get('traction',{interviews:0,pilots:0,paying:0,revenue:0,waitlist:0}))
+  const setTr=(k,v)=>{const n={...traction,[k]:Math.max(0,Number(v)||0)};setTraction(n);store.set('traction',n)}
   const [result, setResult] = useState(() => getLastValidation(getProfile().name) || demoValidation(getProfile(), getDemoResearch()))
   const [running, setRunning] = useState(false)
   const [step, setStep] = useState(0)
@@ -44,6 +48,7 @@ export default function Validation() {
         team: profile.team, funding_need: profile.fundingNeed,
         competitor_names: (getDemoResearch()?.competitors || []).map((c) => c.name),
         research_findings: findings, focus,
+        traction:{customer_interviews_count:traction.interviews,active_pilot_users:traction.pilots,paying_customers:traction.paying,waitlist_or_loi_count:traction.waitlist,monthly_revenue_inr:traction.revenue},
       })
       const next = normalizeValidation(report, profile)
       setResult(next); saveLastValidation(next)
@@ -97,6 +102,12 @@ export default function Validation() {
               <select className="input" value={focus} onChange={(e) => setFocus(e.target.value)}>
                 {FOCUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select></label>
+            <fieldset style={{border:'1px solid var(--border)',borderRadius:12,padding:'.7rem'}}>
+              <legend className="small"><strong>Your traction (honest numbers change the verdict)</strong></legend>
+              {[['interviews','Customer interviews'],['pilots','Active pilot users'],['paying','Paying customers'],['waitlist','Waitlist / LOIs'],['revenue','Monthly revenue ₹']].map(([k,l])=>(
+                <label key={k} className="field"><span>{l}</span>
+                <input className="input" type="number" min="0" value={traction[k]} onChange={e=>setTr(k,e.target.value)}/></label>))}
+            </fieldset>
             <button className="btn" onClick={run} disabled={running}>
               {running ? 'Meera is validating…' : 'Run validation with Meera'}
             </button>
@@ -109,6 +120,7 @@ export default function Validation() {
       </section>
 
       <ValidationResults result={result} onDownload={download} />
+      <Provenance data={result}/><Feedback teammate="Meera" context={result?.decision||''}/>
       <Toast message={toast} />
     </div>
   )

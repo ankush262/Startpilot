@@ -4,6 +4,8 @@
 // Demo CampusKart checklist shows first (labelled); live run replaces it.
 import { useEffect, useRef, useState } from 'react'
 import LegalResults from '../components/legal/LegalResults.jsx'
+import Feedback from '../components/Feedback.jsx'
+import Provenance from '../components/Provenance.jsx'
 import StatusPill from '../components/StatusPill.jsx'
 import Toast from '../components/Toast.jsx'
 import { memberById } from '../data/team.js'
@@ -120,7 +122,7 @@ export default function Legal() {
       </section>
 
       <LegalResults result={result} onDownload={download} />
-      <Toast message={toast} />
+      <Provenance data={result}/><Feedback teammate="Ananya"/><Toast message={toast} />
     </div>
   )
 }

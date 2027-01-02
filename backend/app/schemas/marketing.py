@@ -40,6 +40,8 @@ class GeneratePostResponse(BaseModel):
     source: str  # llm|template
     variants: list[PostVariant]
     note: str = ""
+    provenance: dict = Field(default_factory=dict)
+    unknowns: list[str] = Field(default_factory=lambda: ["Post performance is unknown until published and measured."])
 
 
 class RewriteRequest(BaseModel):
@@ -99,3 +101,4 @@ class TopicsResponse(BaseModel):
     agent: str = "Sana · Marketing & Growth"
     source: str = "profile"  # profile|profile+report
     topics: list[TopicIdea]
+    provenance: dict = Field(default_factory=dict)

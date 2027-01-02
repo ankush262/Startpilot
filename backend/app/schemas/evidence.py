@@ -88,6 +88,14 @@ class AgentRunMetadata(BaseModel):
     duration_ms: int = Field(ge=0)
     warnings: list[str] = Field(default_factory=list)
     provider_status: dict[str, str] = Field(default_factory=dict)
+    provider: str = "deterministic"
+    model: str | None = None
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    profile_hash: str | None = None
+    profile_version: str = "profile-v1"
+    sources_count: int = 0
+    confidence: float | None = None
+    confidence_basis: str = "Model estimate — not a measured probability; verify claims against linked sources."
 
 
 class AgentRunRecord(BaseModel):

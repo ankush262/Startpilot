@@ -3,6 +3,8 @@
 // Demo CampusKart plan shows first (labelled); live run replaces it.
 import { useEffect, useRef, useState } from 'react'
 import PlanningResults from '../components/planning/PlanningResults.jsx'
+import Feedback from '../components/Feedback.jsx'
+import Provenance from '../components/Provenance.jsx'
 import StatusPill from '../components/StatusPill.jsx'
 import Toast from '../components/Toast.jsx'
 import { memberById } from '../data/team.js'
@@ -116,7 +118,7 @@ export default function Planning() {
       </section>
 
       <PlanningResults result={result} onDownload={download} />
-      <Toast message={toast} />
+      <Provenance data={result}/><Feedback teammate="Kabir"/><Toast message={toast} />
     </div>
   )
 }

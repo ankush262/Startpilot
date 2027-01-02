@@ -1,11 +1,15 @@
 // PlanningResults — Kabir bento: vision, MVP scope, feature matrix,
 // roadmap timeline, sprint board, architecture, metrics, risks.
+import { useState } from 'react'
+import { store } from '../../services/storage.js'
 const COLS = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']]
 const PRI = { must: 'Must', should: 'Should', could: 'Could', wont: "Won't" }
 
 export default function PlanningResults({ result, onDownload }) {
   if (!result) return <section className="card"><p className="muted">No plan yet — run Kabir above.</p></section>
   const r = result
+  const [board,setBoard]=useState(()=>store.get('sprintBoard',null)||r.task_board)
+  const move=(title,col)=>{const n=board.map(t=>t.title===title?{...t,column:col}:t);setBoard(n);store.set('sprintBoard',n)}
   return (
     <section aria-label="Planning results">
       <div className="research-results-head">
@@ -73,9 +77,11 @@ export default function PlanningResults({ result, onDownload }) {
           <div className="p-board">
             {COLS.map(([col, label]) => (
               <div className="p-col" key={col}><h4>{label}</h4>
-                {r.task_board.filter(t => t.column === col).map(t => (
+                {board.filter(t => t.column === col).map(t => (
                   <div className="p-task" key={t.title}><strong>{t.title}</strong>
-                    <small className="muted">{t.owner} · {t.priority}</small></div>
+                    <small className="muted">{t.owner} · {t.priority}</small>
+                    <select aria-label={`Move ${t.title}`} value={t.column} onChange={e=>move(t.title,e.target.value)}>
+                      {COLS.map(([c,l])=><option key={c} value={c}>{l}</option>)}</select></div>
                 ))}
               </div>
             ))}

@@ -6,6 +6,7 @@ import { DEMO_PULSE, DEMO_TRENDING } from '../data/demo.js'
 import { store } from '../services/storage.js'
 import { openChat } from '../components/dashboard/ChatWithCofounder.jsx'
 import EmptyState from '../components/EmptyState.jsx'
+import SocialFeed from '../components/SocialFeed.jsx'
 import TextInput from '../components/TextInput.jsx'
 
 export default function StartupPulse() {
@@ -36,8 +37,10 @@ export default function StartupPulse() {
   return (
     <>
       <p className="muted" style={{ marginTop: 0 }}>
-        Updates, research and founder discussion. <span className="pill pill-demo">Demo headlines</span>
+        Live social intelligence first; demo headlines below only as labelled fallback. <span className="pill pill-demo">Demo headlines below</span>
       </p>
+      <SocialFeed />
+      <h2>Demo headlines (fallback)</h2>
       <div className="toolbar" style={{ marginTop: 0 }}>
         <TextInput name="pulse-search" placeholder="Search headlines…" value={q}
           onChange={(e) => setQ(e.target.value)} aria-label="Search headlines" />

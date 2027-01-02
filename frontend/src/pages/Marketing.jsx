@@ -4,6 +4,10 @@
 import { useEffect, useState } from 'react'
 import PostCard from '../components/marketing/PostCard.jsx'
 import QueueList from '../components/marketing/QueueList.jsx'
+import Feedback from '../components/Feedback.jsx'
+import Provenance from '../components/Provenance.jsx'
+import { store } from '../services/storage.js'
+import SocialFeed from '../components/SocialFeed.jsx'
 import CalendarStrip from '../components/marketing/CalendarStrip.jsx'
 import Loader from '../components/Loader.jsx'
 import TextInput from '../components/TextInput.jsx'
@@ -48,11 +52,14 @@ export default function Marketing() {
   const [topics, setTopics] = useState([])
   const [topicsBusy, setTopicsBusy] = useState(false)
   const [selectedTopic, setSelectedTopic] = useState(null)
+  const [perf,setPerf]=useState(()=>store.get('postPerformance',[]))
+  const [perfForm,setPerfForm]=useState({topic:'',likes:0,comments:0,leads:0})
+  const bestTopic=[...perf].sort((a,b)=>(b.likes+b.comments*3+b.leads*10)-(a.likes+a.comments*3+a.leads*10))[0]
 
   // Auto topics: derived from the saved idea (+ demo/report findings) on load.
   async function loadTopics(autoFill = true) {
     setTopicsBusy(true)
-    const findings = getDemoResearch()?.findings || []
+    const findings = [...(getDemoResearch()?.findings || []), ...((store.get('lastSocial',null)?.trending_topics||[]).map(t=>`Trending discussion: ${t}`))]
     const payloadProfile = { ...profile, revenue_model: profile.revenueModel,
       funding_need: profile.fundingNeed }
     try {
@@ -201,6 +208,18 @@ export default function Marketing() {
           onPublish={async (id) => { const r = await marketingPublish(id); say(r.message); refreshQueue() }}
           onDelete={async (id) => { await marketingDelete(id); refreshQueue() }} />
       </section>
+      <section className="card glass"><h2>Post performance — Sana learns</h2>
+        <p className="muted small">Enter real results after posting. Sana ranks topics by likes + comments×3 + leads×10.</p>
+        {bestTopic&&<p><strong>Best topic so far:</strong> {bestTopic.topic} ({bestTopic.likes} likes, {bestTopic.comments} comments, {bestTopic.leads} leads)</p>}
+        <div className="composer-row">
+          <input className="input" placeholder="Post topic" value={perfForm.topic} onChange={e=>setPerfForm({...perfForm,topic:e.target.value})}/>
+          {['likes','comments','leads'].map(k=><label key={k}>{k}<input className="input" type="number" min="0" value={perfForm[k]} onChange={e=>setPerfForm({...perfForm,[k]:Number(e.target.value)||0})}/></label>)}
+          <button className="btn btn-sm" onClick={()=>{if(!perfForm.topic.trim())return;const n=[perfForm,...perf];setPerf(n);store.set('postPerformance',n);say('Performance saved — Sana will favour this angle.')}}>Save performance</button>
+        </div>
+        <ul className="mini-list">{perf.slice(0,5).map((x,i)=><li key={i}>{x.topic} — {x.likes} likes · {x.comments} comments · {x.leads} leads</li>)}</ul>
+      </section>
+      <Feedback teammate="Sana" context={selectedTopic?.title||topic}/>
+      <SocialFeed compact />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

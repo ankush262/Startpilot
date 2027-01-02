@@ -7,7 +7,8 @@ import Logo from '../components/Logo.jsx'
 import { DEMO_RESEARCH } from '../data/demoResearch.js'
 import { TEAM, memberById } from '../data/team.js'
 import { demoReply } from '../data/demo.js'
-import { runResearch, runFullValidation, runRagAssistant, summarizeReport } from '../services/api.js'
+import { runResearch, runFullValidation, runPlanning, runLegal, generateLinkedInPost, runRagAssistant, summarizeReport } from '../services/api.js'
+import Feedback from '../components/Feedback.jsx'
 import { store, getProjectId } from '../services/storage.js'
 import { getProfile, profileContext } from '../services/profile.js'
 import Markdown from '../components/Markdown.jsx'
@@ -22,6 +23,10 @@ async function askBackend(member, text) {
     return runResearch({ project_id, startup_idea: idea, target_market: market, target_customer: profile.customer || null, geography: profile.location, keywords: [text, profile.sector, profile.customer] })
   if (member.backend === 'validation')
     return runFullValidation({ project_id, startup_idea: idea, target_market: market, target_customer: profile.customer || null, geography: profile.location, problem_statement: `${profile.problem} Question: ${text}` })
+  const base={project_id,idea_name:profile.name,pitch:profile.pitch,problem:profile.problem,solution:profile.solution,customer:profile.customer,sector:profile.sector,stage:profile.stage,location:profile.location,revenue_model:profile.revenueModel,built_so_far:profile.built,team:profile.team,funding_need:profile.fundingNeed}
+  if(member.backend==='planning') return runPlanning({...base,focus:/sprint/i.test(text)?'sprint':/roadmap|30/i.test(text)?'roadmap':/architect|stack|database/i.test(text)?'architecture':'mvp'})
+  if(member.backend==='legal') return runLegal({...base,focus:/trademark|name/i.test(text)?'trademark':/contract/i.test(text)?'contracts':/privacy|dpdp/i.test(text)?'privacy':/compliance|gst|filing/i.test(text)?'compliance':'entity'})
+  if(member.backend==='marketing') return generateLinkedInPost({topic:text,goal:'awareness',tone:'founder',audience:profile.customer||'founders in India',use_profile:true,profile:{...profile,revenue_model:profile.revenueModel,funding_need:profile.fundingNeed,built:profile.built}})
   return runRagAssistant({ project_id, query: `As ${member.name} (${member.role}), answer in structured markdown with headings, bullets and a table where useful. Question: ${text}\n\nStartup profile:\n${profileContext(profile)}` })
 }
 
@@ -182,6 +187,7 @@ export default function Chat() {
                       ))}
                     </ul>
                   )}
+                  <Feedback teammate={memberById(m.memberId).name} context={m.text.slice(0,120)} />
                 </div>
               ))}
               {busyFor === member.id && (

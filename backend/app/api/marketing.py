@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException
 
 from app.agents import marketing_agent as sana
+from app.agents.quality import provenance
 from app.schemas.marketing import (
     CalendarIdea, GeneratePostRequest, GeneratePostResponse, PublishResult,
     QueueCreate, QueueItem, RewriteRequest, TopicsRequest, TopicsResponse,
@@ -26,7 +27,7 @@ async def topics(req: TopicsRequest) -> TopicsResponse:
     """Auto topics from the idea profile (+ report findings if provided)."""
     return TopicsResponse(
         source="profile+report" if req.findings else "profile",
-        topics=sana.topic_ideas(req.profile, req.findings))
+        topics=sana.topic_ideas(req.profile, req.findings), provenance=provenance("deterministic", req.profile, sources_count=len(req.findings)))
 
 
 @router.get("/topics", response_model=TopicsResponse)
@@ -35,13 +36,13 @@ async def topics_simple(name: str = "StartPilot", pitch: str = "", customer: str
     from app.schemas.marketing import StartupProfileIn
     profile = StartupProfileIn(name=name, pitch=pitch, customer=customer,
                                sector=sector, location=location)
-    return TopicsResponse(topics=sana.topic_ideas(profile))
+    return TopicsResponse(topics=sana.topic_ideas(profile), provenance=provenance("deterministic", profile))
 
 
 @router.post("/generate-post", response_model=GeneratePostResponse)
 async def generate(req: GeneratePostRequest) -> GeneratePostResponse:
     source, variants, note = await sana.generate_posts(req)
-    return GeneratePostResponse(source=source, variants=variants, note=note)
+    return GeneratePostResponse(source=source, variants=variants, note=note, provenance=provenance(source, req.profile))
 
 
 @router.post("/rewrite")

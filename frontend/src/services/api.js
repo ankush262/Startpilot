@@ -195,7 +195,16 @@ export function summarizeReport(report) {
   pick(report.ai_report?.executive_summary)
   pick(report.startup_kb_answer?.answer); pick(report.pdf_chat_answer?.answer); pick(report.paper_chat_answer?.answer)
   pick(report.startup_validation?.summary); pick(report.startup_validation?.verdict)
-  pick(report.briefing?.research_intelligence?.summary); pick(report.summary); pick(report.executive_summary)
+  pick(report.summary); pick(report.executive_summary)
+  pick(report.recommendation); pick(report.product_vision)
+  if(report.mvp_scope) pick('## MVP must-have\n'+(report.mvp_scope.must||[]).map(x=>`- ${x}`).join('\n'))
+  if(report.roadmap) pick('## Roadmap\n'+report.roadmap.map(p=>`- **${p.horizon} ${p.title}:** ${p.goal} Gate: ${p.exit_gate}`).join('\n'))
+  if(report.entity_options) pick('## Entity options\n'+report.entity_options.map(e=>`- **${e.name}:** ${e.best_for} (${e.setup_cost_estimate})`).join('\n'))
+  if(report.trademark) pick(`## Trademark\nClasses: ${(report.trademark.classes||[]).join(', ')}\n${report.trademark.status}`)
+  if(report.variants) report.variants.forEach(v=>pick(`## ${v.kind} post\n${v.body}`))
+  if(report.disclaimer) pick(`_${report.disclaimer}_`)
+  const prov=report.provenance||report.metadata
+  if(prov) pick(`_Provenance: ${prov.provider||'deterministic'}${prov.model?' · '+prov.model:''} · confidence is a model estimate._`)
   const gaps = report.unknowns || report.briefing?.research_intelligence?.unknowns || []
   gaps.slice(0,3).forEach(g => pick(`Unknown: ${g.topic || g.question || ''}`))
   if (!lines.length) lines.push('Agent run completed. Open Reports for the full structured output.')
@@ -216,5 +225,10 @@ export const marketingQueue = () => request(`${API_BASE}/agents/marketing/queue`
 export const marketingQueueAdd = (body) => post('/agents/marketing/queue', body)
 export const marketingApprove = (id) => post(`/agents/marketing/queue/${id}/approve`, {})
 export const marketingPublish = (id) => post(`/agents/marketing/queue/${id}/publish`, {})
+export const submitFeedback=(body)=>post('/agents/feedback',body)
+export const listFeedback=()=>request(`${API_BASE}/agents/feedback`)
 export const marketingDelete = (id) =>
   request(`${API_BASE}/agents/marketing/queue/${id}`, { method: 'DELETE' })
+
+export const socialStatus=()=>request(`${API_BASE}/agents/social/status`)
+export const socialRun=(body)=>post('/agents/social/run',body)

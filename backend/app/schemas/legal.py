@@ -100,4 +100,5 @@ class LegalReport(BaseModel):
     costs: list[CostItem]
     risks: list[str]
     next_actions: list[str]
+    provenance: dict = Field(default_factory=dict)
     unknowns: list[str]

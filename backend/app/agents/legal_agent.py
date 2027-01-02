@@ -5,6 +5,7 @@
 # licensed advocate/CA. Costs are labelled estimates to verify on portals.
 # LLM may enrich recommendation/next_actions wording only.
 from app.integrations.llm_provider import LLMProvider
+from app.agents.quality import provenance
 from app.schemas.legal import (
     ChecklistItem, ComplianceItem, ContractItem, CostItem, EntityOption,
     LegalReport, LegalRequest, TrademarkPlan,
@@ -306,7 +307,7 @@ class LegalAgent:
             "Put compliance dates (ITR/GST/MCA) in a calendar with 15-day early reminders.",
         ]
 
-        unknowns = []
+        unknowns = ["Official trademark search not run yet — name clearance is unknown until IP India search + counsel review.","Founder-specific facts (existing registrations, contracts, revenue) not verified — checklist must be confirmed on official portals."]
         if not req.sector:
             unknowns.append("Sector unstated — sector licences (FSSAI, RBI, health) cannot be ruled in/out.")
         if not req.revenue_model:
@@ -341,7 +342,7 @@ class LegalAgent:
                 pass  # deterministic checklist stands; never fake LLM output
 
         return LegalReport(
-            idea_name=name, focus=req.focus.value, source=source, confidence=confidence,
+            idea_name=name, focus=req.focus.value, source=source, provenance=provenance(source, req, confidence=confidence if "confidence" in locals() else None), confidence=confidence,
             disclaimer=DISCLAIMER, recommendation=recommendation,
             entity_options=entities, recommended_entity=recommended,
             registration_checklist=checklist, trademark=trademark,

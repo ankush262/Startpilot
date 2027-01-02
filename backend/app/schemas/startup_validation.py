@@ -46,6 +46,7 @@ class TractionSignals(BaseModel):
     waitlist_or_loi_count: int = Field(default=0, ge=0)
     active_pilot_users: int = Field(default=0, ge=0)
     paying_customers: int = Field(default=0, ge=0)
+    monthly_revenue_inr: float = Field(default=0, ge=0)
     monthly_retention_pct: float | None = Field(default=None, ge=0.0, le=100.0)
 
 

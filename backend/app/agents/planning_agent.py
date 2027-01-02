@@ -2,6 +2,7 @@
 # Deterministic plan from profile + Meera/Aarav inputs; LLM may enrich
 # vision/next actions when a key is configured. Estimates labelled.
 from app.integrations.llm_provider import LLMProvider
+from app.agents.quality import provenance
 from app.schemas.planning import (
     BoardTask, Feature, Metric, PlanningReport, PlanningRequest, RoadmapPhase, Sprint,
 )
@@ -164,7 +165,7 @@ class PlanningAgent:
                 pass  # deterministic plan stands; never fake LLM output
 
         return PlanningReport(
-            idea_name=name, focus=req.focus.value, source=source,
+            idea_name=name, focus=req.focus.value, source=source, provenance=provenance(source, req, sources_count=len(req.research_findings), confidence=round(min(confidence,0.85),2)),
             product_vision=vision, north_star=north_star, mvp_scope=scope,
             features=features, user_stories=stories, screens=screens,
             tech_stack=stack, architecture=architecture, database_entities=entities,

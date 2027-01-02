@@ -4,6 +4,8 @@
 // evidence citations 67 + unknowns/next actions 33. Mobile stacks.
 // Renders the normalised shape from services/research.js only.
 import EmptyState from '../EmptyState.jsx'
+import { store } from '../../services/storage.js'
+const quality=(c)=>{const u=(c.url||'').toLowerCase(); if(/gov|edu|arxiv|statista|mckinsey|gartner/.test(u))return 'High · primary/institutional'; if(c.url)return 'Medium · openable source'; return 'Low · no link, verify'}
 
 function Card({ span, title, tag, children }) {
   return (
@@ -223,6 +225,7 @@ export default function ResearchResults({ result, onDownload }) {
         </Card>
 
         <Card span={13} title="Evidence & citations" tag="sources">
+          <button className="btn btn-ghost btn-sm" onClick={()=>{const docs=store.get('localDocs',[]);store.set('localDocs',[{title:`Aarav research — ${r.ideaName||'idea'}`,type:'Research',at:new Date().toISOString(),summary:r.summary||''},...docs]);alert('Saved to Library (this device).')}}>Save research to Library</button>
           {r.citations?.length ? (
             <ul className="research-citations">
               {r.citations.map((c, i) => (
@@ -230,7 +233,7 @@ export default function ResearchResults({ result, onDownload }) {
                   {c.url
                     ? <a href={c.url} target="_blank" rel="noreferrer">{c.title}</a>
                     : <span>{c.title}</span>}
-                  {c.source && <span className="tag research-meta">{c.source}</span>}
+                  {c.source && <span className="tag research-meta">{c.source}</span>}<span className="tag research-meta">{quality(c)}</span>
                   {c.snippet && <p className="muted small" style={{ margin: '.25rem 0 0' }}>{c.snippet}</p>}
                 </li>
               ))}

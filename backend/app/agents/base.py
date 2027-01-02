@@ -116,6 +116,8 @@ class RunContext:
             duration_ms=max(0, duration_ms),
             warnings=self.warnings,
             provider_status=self.provider_status,
+            provider=("llm" if any("llm" in k.lower() for k in self.provider_status) else "deterministic"),
+            sources_count=len(self.citations.citations) if hasattr(self.citations,"citations") else 0,
         )
 
 

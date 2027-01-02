@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { getProjectAgentRuns } from '../services/api.js'
 import { DEMO_REPORTS } from '../data/demo.js'
-import { getProjectId } from '../services/storage.js'
+import { getProjectId, store } from '../services/storage.js'
+import { listFeedback } from '../services/api.js'
 import EmptyState from '../components/EmptyState.jsx'
 import Loader from '../components/Loader.jsx'
 
@@ -11,6 +12,9 @@ import Loader from '../components/Loader.jsx'
 const AGENT_MEMBER = [
   [/research/, 'aarav', 'Aarav'],
   [/validation/, 'meera', 'Meera'],
+  [/planning/, 'kabir', 'Kabir'],
+  [/legal/, 'ananya', 'Ananya'],
+  [/marketing/, 'sana', 'Sana'],
   [/rag|assistant/, 'kabir', 'Kabir'],
 ]
 const ownerOf = (agentId = '') =>
@@ -18,6 +22,8 @@ const ownerOf = (agentId = '') =>
 
 export default function Reports() {
   const [runs, setRuns] = useState(undefined) // undefined = loading, null = demo fallback
+  const [feedback,setFeedback]=useState(()=>store.get('feedback',[]))
+  useEffect(()=>{listFeedback().then(f=>{if(f?.length)setFeedback(f)}).catch(()=>{})},[])
   useEffect(() => {
     getProjectAgentRuns(getProjectId()).then(setRuns).catch(() => setRuns(null))
   }, [])
@@ -93,6 +99,10 @@ export default function Reports() {
         <EmptyState title="No agent runs yet"
           hint="Ask a cofounder in Chat or run the Full Idea Report — runs will appear here." />
       )}
+      <section className="card"><h2>Teammate feedback</h2>
+        {feedback.length?<ul className="mini-list">{feedback.slice(0,20).map((f,i)=><li key={f.id||i}>{f.helpful?'👍':'👎'} <strong>{f.teammate}</strong>{f.note?` — ${f.note}`:''} <span className="muted small">{f.created_at||f.at||''}</span></li>)}</ul>
+        :<p className="muted small">No feedback yet — rate Aarav, Meera, Kabir, Ananya or Sana after a result or chat reply.</p>}
+      </section>
     </>
   )
 }

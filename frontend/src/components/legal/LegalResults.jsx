@@ -2,9 +2,10 @@
 // tickable registration checklist, trademark, compliance, contracts,
 // IP/privacy, costs, risks/next actions. Information only, not legal advice.
 import { useState } from 'react'
+import { store } from '../../services/storage.js'
 
 export default function LegalResults({ result, onDownload }) {
-  const [ticked, setTicked] = useState({})
+  const [ticked, setTicked] = useState(()=>store.get('legalTicks',{}))
   if (!result) return <section className="card"><p className="muted">No legal checklist yet — run Ananya above.</p></section>
   const r = result
   const tm = r.trademark || {}
@@ -65,10 +66,10 @@ export default function LegalResults({ result, onDownload }) {
           <h3>Registration checklist <span className="muted small">(official portals — tick as you go)</span></h3>
           <ul className="legal-checklist">
             {r.registration_checklist.map((c, i) => (
-              <li key={c.step} className={ticked[i] ? 'done' : ''}>
+              <li key={c.step} className={ticked[c.step] ? 'done' : ''}>
                 <label>
-                  <input type="checkbox" checked={!!ticked[i]}
-                    onChange={() => setTicked(t => ({ ...t, [i]: !t[i] }))} />
+                  <input type="checkbox" checked={!!ticked[c.step]}
+                    onChange={() => setTicked(t => { const n={...t,[c.step]:!t[c.step]}; store.set('legalTicks',n); return n })} />
                   <span><strong>{c.step}</strong><br />
                     <small className="muted">{c.portal} · When: {c.when}. {c.note}</small>
                     {c.url && <> <a href={c.url} target="_blank" rel="noreferrer">Official portal ↗</a></>}
@@ -77,7 +78,7 @@ export default function LegalResults({ result, onDownload }) {
               </li>
             ))}
           </ul>
-          <p className="muted small">Ticks are local to this session. No filing happens from StartPilot — each filing needs your approval on the official portal.</p>
+          <p className="muted small">Ticks are saved on this device. No filing happens from StartPilot — each filing needs your approval on the official portal.</p>
         </article>
 
         <article className="card p-span5">

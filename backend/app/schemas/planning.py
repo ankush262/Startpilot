@@ -82,4 +82,5 @@ class PlanningReport(BaseModel):
     next_actions: list[str]
     unknowns: list[str]
     confidence: float
+    provenance: dict = Field(default_factory=dict)
     note: str = "Effort/timeline figures are planning estimates, not commitments. Validate before building beyond MVP."
