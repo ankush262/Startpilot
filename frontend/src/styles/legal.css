@@ -1,0 +1,11 @@
+/* legal.css — Ananya legal workspace extras (bento grid from planning.css). */
+.legal-disclaimer{border-left:4px solid var(--accent)}
+.legal-recommended{background:rgba(200,90,50,.07)}
+.legal-rec-pill{margin-left:.5rem;background:var(--accent);color:#fff}
+.legal-entity-table td{min-width:110px}
+.legal-checklist{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.legal-checklist label{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer}
+.legal-checklist input[type="checkbox"]{margin-top:.25rem;width:1.05rem;height:1.05rem;accent-color:var(--accent);flex:none}
+.legal-checklist li.done strong{text-decoration:line-through;opacity:.6}
+.legal-toggle{display:flex;gap:.6rem;align-items:center;font-size:.95rem;cursor:pointer}
+.legal-toggle input{width:1.05rem;height:1.05rem;accent-color:var(--accent)}

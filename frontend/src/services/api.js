@@ -92,6 +92,12 @@ export function runPlanning(body) {
   )
 }
 
+export function runLegal(body) {
+  return post('/agents/legal/run', body).then((report) =>
+    requireReport(report, 'Legal agent', ['idea_name', 'entity_options', 'trademark', 'disclaimer']),
+  )
+}
+
 export function runResearch(body) {
   return post('/agents/research-intelligence/run', body).then((report) =>
     requireReport(report, 'Research agent', ['startup_idea', 'metadata']),

@@ -54,7 +54,7 @@ export function saveProfile(form) {
     market: 'India',
     geography: form.location || 'Pune, India' }
   store.set('profile', profile)
-  store.remove('demoResearch'); store.remove('lastScore'); store.remove('lastValidation'); store.remove('lastPlan') // new idea -> fresh research/topics
+  store.remove('demoResearch'); store.remove('lastScore'); store.remove('lastValidation'); store.remove('lastPlan'); store.remove('lastLegal') // new idea -> fresh research/topics
   return profile
 }
 
